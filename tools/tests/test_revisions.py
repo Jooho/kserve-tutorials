@@ -347,6 +347,18 @@ def test_M002_one_image_per_product_version_and_ci_images(repo):
     b = make_tut(repo, "b", versions={"default": "v0.20.0", "tested": ["v0.20.0"]})   # does not use the image
     assert errors(repo) == []
     assert plan.ci_images(repo) == [(f"{IMG}:1.0", f"{IMG}:1.0"), (f"{IMG}:2.0", f"{IMG}:2.0")]
+    # the product's own images: no line per version, the tag is each version CI runs
+    assert plan.ci_version_images(repo) == []
+    both = cat.read_text()
+    cat.write_text(both + "kserve:\n  version_tag:\n    - docker.io/kserve/router\n    - docker.io/kserve/agent\n")
+    assert errors(repo) == []
+    assert plan.ci_version_images(repo) == [
+        ("docker.io/kserve/agent:v0.18.0", "v0.18.0"), ("docker.io/kserve/router:v0.18.0", "v0.18.0"),
+        ("docker.io/kserve/agent:v0.20.0", "v0.20.0"), ("docker.io/kserve/router:v0.20.0", "v0.20.0")]
+    assert plan.ci_images(repo) == [(f"{IMG}:1.0", f"{IMG}:1.0"), (f"{IMG}:2.0", f"{IMG}:2.0")]
+    cat.write_text(both + "kserve:\n  version_tag:\n    - docker.io/kserve/router:v0.20.0\n")
+    assert ("M002", "catalog/images.yaml") in errors(repo)    # a tag here would pin one version
+    cat.write_text(both)
     # the same image under another name for another version, and where CI downloads the old name from
     cat.write_text(f"vllm-cpu:\n  versions:\n    v0.18: {IMG}:1.0\n    v0.20: hub.example.com/vllm/cpu:1.0-x86_64\n"
                    f"  ci_source:\n    {IMG}:1.0: hub.example.com/vllm/cpu:1.0-x86_64\n")

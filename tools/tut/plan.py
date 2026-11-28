@@ -147,6 +147,16 @@ def ci_images(root: Path = REPO_ROOT) -> list[tuple[str, str]]:
     return [(img, src.get(img, img)) for img in sorted(out)]     # (the name tutorials use, where CI gets it)
 
 
+def ci_version_images(root: Path = REPO_ROOT) -> list[tuple[str, str]]:
+    """(image, version): the product's own images (`version_tag` in
+    catalog/images.yaml) for every version the full matrix runs. A job loads
+    the ones of its version."""
+    from .model import load_version_tag_images
+    names = load_version_tag_images(root)
+    versions = sorted({e["version"] for e in full_matrix(root)})
+    return [(f"{n}:{v}", v) for v in versions for n in names]
+
+
 def skipped(root: Path = REPO_ROOT) -> list[dict]:
     """Current tutorials that skipped versions (RFC 0002 section 8): a gap
     between the minors of versions.tested (v0.18.0 and v0.20.0, nothing for

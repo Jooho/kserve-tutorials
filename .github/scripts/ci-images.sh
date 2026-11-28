@@ -5,8 +5,10 @@
 #                                           for the versions and tutorials CI runs)
 #   ci-images.sh save <dir>                 pull each of them once (with retries) and
 #                                           write <dir>/<name>.tar
-#   ci-images.sh load <dir> <tutorial dir>  wait for the Kind nodes, then import the
+#   ci-images.sh load <dir> <tutorial dir> [<KServe version>]
+#                                           wait for the Kind nodes, then import the
 #                                           archives of the images that tutorial names
+#                                           and of KServe's own images of that version
 #
 # Why: each e2e job creates its own Kind cluster, and the kubelet of every
 # cluster pulled the same multi-GB image from the registry. Several jobs at
@@ -23,7 +25,7 @@ case "${1:-}" in
   list) images ;;
   save)
     dir="${2:?directory}"; mkdir -p "$dir"
-    images | while read -r img src; do
+    images | while read -r img src _; do
       [ -n "$img" ] || continue
       out=$(archive "$dir" "$img")
       [ -s "$out" ] && { echo "have $img"; continue; }
@@ -44,12 +46,17 @@ case "${1:-}" in
     dir="${2:?directory}"; tutorial="${3:?tutorial directory}"
     cluster="${KIND_CLUSTER_NAME:-kind}"
     todo=()
-    for img in $(images | cut -d' ' -f1); do
+    version="${4:-}"                # the KServe version of this job
+    while read -r img _ ver; do
+      [ -n "$img" ] || continue
       out=$(archive "$dir" "$img")
-      if [ -s "$out" ] && grep -rqF "$img" "$tutorial" --include='*.md' --include='*.yaml' --include='*.yml'; then
+      [ -s "$out" ] || continue
+      if [ -n "$ver" ]; then        # KServe's own image: for the jobs of that version
+        [ "$ver" = "$version" ] && todo=("$out" "${todo[@]}")       # small and needed first
+      elif grep -rqF "$img" "$tutorial" --exclude-dir=revisions --include='*.md' --include='*.yaml' --include='*.yml'; then
         todo+=("$out")
       fi
-    done
+    done < <(images)
     [ "${#todo[@]}" -gt 0 ] || { echo "ci-images: nothing to load for $tutorial"; exit 0; }
     echo "ci-images: waiting for the nodes of Kind cluster '$cluster'"
     nodes=""
@@ -62,7 +69,14 @@ case "${1:-}" in
     [ -n "$nodes" ] || { echo "ci-images: no Kind node appeared; the kubelet will pull the images"; exit 0; }
     for node in $nodes; do
       for out in "${todo[@]}"; do
-        if docker exec -i "$node" ctr -n k8s.io images import --all-platforms - < "$out" >/dev/null; then
+        # the node's containerd restarts while the cluster is set up and cuts an
+        # import that is running ("ctr: error reading from server: EOF"): try again
+        ok=""
+        for try in 1 2 3; do
+          if docker exec -i "$node" ctr -n k8s.io images import - < "$out" >/dev/null; then ok=1; break; fi
+          echo "ci-images: import of $(basename "$out") into $node failed (try $try)"; sleep 10
+        done
+        if [ -n "$ok" ]; then
           echo "ci-images: loaded $(basename "$out") into $node"
         else
           echo "ci-images: could not load $(basename "$out") into $node; the kubelet will pull it"
@@ -70,5 +84,5 @@ case "${1:-}" in
       done
     done
     ;;
-  *) echo "usage: $0 list | save <dir> | load <dir> <tutorial dir>" >&2; exit 2 ;;
+  *) echo "usage: $0 list | save <dir> | load <dir> <tutorial dir> [<version>]" >&2; exit 2 ;;
 esac

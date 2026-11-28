@@ -23,3 +23,14 @@ vllm-cpu:
   ci_source:
     # same config digest sha256:8061d4ecfd10... (docker manifest inspect, 2026-11-28)
     public.ecr.aws/q9t5s3a7/vllm-cpu-release-repo:v0.19.0: docker.io/vllm/vllm-openai-cpu:v0.19.0-x86_64
+
+# version_tag: the product's own images. Their tag is the KServe version, so
+# there is no line per version: CI downloads each of them once for every
+# version it runs (N and N-1) and a job loads the ones of its version.
+kserve:
+  description: KServe's own images (controllers, storage initializer, InferenceGraph router)
+  version_tag:
+    - docker.io/kserve/kserve-controller
+    - docker.io/kserve/llmisvc-controller
+    - docker.io/kserve/storage-initializer
+    - docker.io/kserve/router

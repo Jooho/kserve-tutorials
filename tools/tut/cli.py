@@ -296,11 +296,12 @@ def cmd_matrix(a):
 
 def cmd_images(a):
     """./tut images: the images of catalog/images.yaml CI jobs need (one download, shared)."""
-    imgs = plan.ci_images()
+    imgs = [(i, s, "") for i, s in plan.ci_images()]
+    imgs += [(i, i, v) for i, v in plan.ci_version_images()]      # the product's own images, per version
     if a.json:
-        print(json.dumps([{"image": i, "source": s} for i, s in imgs]))
-    else:                      # one line per image: <name tutorials use> <where CI downloads it>
-        print("\n".join(f"{i} {s}" for i, s in imgs))
+        print(json.dumps([{"image": i, "source": s, **({"version": v} if v else {})} for i, s, v in imgs]))
+    else:        # one line per image: <name> <where CI downloads it> [<the version whose jobs load it>]
+        print("\n".join(" ".join(x for x in row if x) for row in imgs))
     return 0
 
 

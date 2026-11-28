@@ -546,8 +546,17 @@ class Linter:
             return
         for name, entry in data.items():
             versions = (entry or {}).get("versions") if isinstance(entry, dict) else None
+            by_tag = (entry or {}).get("version_tag") if isinstance(entry, dict) else None
+            if by_tag is not None and versions is None:      # the product's own images: tag = product version
+                if not isinstance(by_tag, list) or not by_tag:
+                    self.err("M002", p, f"{name}: `version_tag:` is a list of image names")
+                for img in by_tag if isinstance(by_tag, list) else []:
+                    if not isinstance(img, str) or ":" in img.rsplit("/", 1)[-1] or "@" in img:
+                        self.err("M002", p, f"{name}: {img!r} must be an image name without a tag "
+                                            "(the tag is the product version)")
+                continue
             if not isinstance(versions, dict) or not versions:
-                self.err("M002", p, f"{name}: needs `versions:` (product minor -> image)")
+                self.err("M002", p, f"{name}: needs `versions:` (product minor -> image) or `version_tag:`")
                 continue
             for k, img in versions.items():
                 if not (isinstance(k, str) and IMAGE_MINOR_RE.match(k)):

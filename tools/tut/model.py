@@ -299,9 +299,23 @@ def load_images(root: Path = REPO_ROOT) -> dict[str, dict[tuple[int, int], str]]
     out = {}
     for name, entry in data.items():
         versions = (entry or {}).get("versions") or {}
+        if not versions:                    # a `version_tag` entry: load_version_tag_images
+            continue
         out[name] = {minor(k + ".0"): v for k, v in versions.items()
                      if isinstance(k, str) and IMAGE_MINOR_RE.match(k) and isinstance(v, str)}
     return out
+
+
+def load_version_tag_images(root: Path = REPO_ROOT) -> list[str]:
+    """catalog/images.yaml `version_tag`: images of the product itself, named
+    without a tag. Their tag is the product version a job runs."""
+    p = root / IMAGES_FILE
+    if not p.exists():
+        return []
+    out = []
+    for entry in (yaml.safe_load(p.read_text()) or {}).values():
+        out += [x for x in ((entry or {}).get("version_tag") or []) if isinstance(x, str)]
+    return sorted(set(out))
 
 
 def load_image_sources(root: Path = REPO_ROOT) -> dict[str, str]:

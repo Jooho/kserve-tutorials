@@ -88,6 +88,7 @@ jobs:
           # in the background: when the Kind nodes exist, load the shared images this tutorial names
           .github/scripts/ci-images.sh load ci-images \
             "tutorials/${{ matrix.tutorial }}${{ matrix.revision && format('/revisions/{0}', matrix.revision) || '' }}" \
+            "${{ matrix.version }}" \
             > ci-images.log 2>&1 &
           ./tut run "${{ matrix.tutorial }}" \
             --version "${{ matrix.version }}" \
