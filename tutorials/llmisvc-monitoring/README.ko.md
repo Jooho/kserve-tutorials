@@ -99,7 +99,7 @@ spec:
   template:
     containers:
       - name: main
-        image: public.ecr.aws/q9t5s3a7/vllm-cpu-release-repo:v0.19.0
+        image: docker.io/vllm/vllm-openai-cpu:v0.19.0-x86_64
         securityContext:
           runAsNonRoot: true
           runAsUser: 1000

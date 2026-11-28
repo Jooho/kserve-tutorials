@@ -234,6 +234,7 @@ Errors fail CI; warnings are printed. The authoritative list is the docstring of
 | D013 | The UI terminal's aliases (`k`, `kc`) do not appear in README blocks |
 | D014 | Shared steps: one definition per name, `use` an existing name, no markers inside a definition, no use of your own |
 | M001 | Container images are pinned (no `latest`, no missing tag) |
+| M002 | An image listed in `catalog/images.yaml` is the one listed for every KServe version the tutorial tests (one image per version) |
 | G001 | Tags are listed in `catalog/tags.yaml` (suggests the closest) |
 | G002 | `catalog/tags.yaml` is valid |
 | G003 | Every tutorial has a group from `catalog/groups.yaml` |

@@ -37,3 +37,7 @@ Thumbs.db
 .claude/settings.local.json
 CLAUDE.local.md
 .gstack/
+
+# shared CI images (.github/scripts/ci-images.sh), when tried locally
+/ci-images/
+ci-images.log

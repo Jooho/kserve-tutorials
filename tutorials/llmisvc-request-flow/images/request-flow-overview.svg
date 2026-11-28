@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 658" role="img" aria-labelledby="t d">
+<title id="t">Request flow overview</title>
+<desc id="d">A client sends POST /namespace/demo-model/v1/completions to the Gateway kserve/kserve-ingress-gateway, an Envoy proxy. The HTTPRoute demo-model-kserve-route is attached to the Gateway by its parentRef; its rule for the path rewrites the path to /v1/completions and names the InferencePool as backend, not a Service. The InferencePool names the EPP scheduler in endpointPickerRef and selects the vLLM Pods by label. Envoy asks the EPP over ExtProc gRPC which Pod to use; the EPP scores every Pod with four scorers and returns one Pod address. Envoy then forwards the request to that vLLM Pod, which runs the inference and answers.</desc>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1d2330; }
+  .h { font-size: 15px; font-weight: 650; }
+  .s { font-size: 12.5px; fill: #4a5263; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #2b3140; }
+  .k { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 650; fill: #2b3140; }
+  .w { font-size: 12.5px; font-weight: 650; fill: #c92a2a; }
+  .n { font-size: 12px; font-weight: 700; fill: #ffffff; }
+  .cl { fill: #f8f9fa; stroke: #868e96; stroke-width: 1.5; }
+  .gw { fill: #e7f5ff; stroke: #1c7ed6; stroke-width: 1.5; }
+  .rt { fill: #ebfbee; stroke: #2f9e44; stroke-width: 1.5; }
+  .pool { fill: #f3f0ff; stroke: #7048e8; stroke-width: 1.5; }
+  .epp { fill: #fff4e6; stroke: #e8590c; stroke-width: 1.5; }
+  .pod { fill: #fff9db; stroke: #e67700; stroke-width: 1.5; }
+  .badge { fill: #364fc7; }
+  .arrow { stroke: #495057; stroke-width: 1.8; fill: none; marker-end: url(#a); }
+  .ask { stroke: #e8590c; stroke-width: 1.8; fill: none; marker-end: url(#b); }
+  .back { stroke: #e8590c; stroke-width: 1.5; fill: none; stroke-dasharray: 6 4; marker-end: url(#b); }
+  .ah { fill: #495057; } .bh { fill: #e8590c; }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6e9ef; } .s { fill: #b4bccb; } .m, .k { fill: #d5dae3; } .w { fill: #ff8787; }
+    .cl { fill: #1b2029; stroke: #868e96; }
+    .gw { fill: #132a3d; stroke: #4dabf7; } .rt { fill: #16301d; stroke: #51cf66; }
+    .pool { fill: #241f3d; stroke: #9775fa; } .epp { fill: #3a2410; stroke: #ff922b; }
+    .pod { fill: #33290a; stroke: #fcc419; } .badge { fill: #5c7cfa; }
+    .arrow { stroke: #adb5bd; } .ah { fill: #adb5bd; } .ask, .back { stroke: #ff922b; } .bh { fill: #ff922b; }
+  }
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="bh" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+
+<!-- client -->
+<rect class="cl" x="16" y="14" width="190" height="44" rx="10"/>
+<text class="h" x="32" y="42">Client (curl)</text>
+<path class="arrow" d="M110 58 V102"/>
+<circle class="badge" cx="134" cy="80" r="10"/><text class="n" x="134" y="84" text-anchor="middle">1</text>
+<text class="m" x="152" y="84">POST /&lt;namespace&gt;/demo-model/v1/completions</text>
+
+<!-- Gateway -->
+<rect class="gw" x="16" y="104" width="560" height="100" rx="10"/>
+<text class="h" x="32" y="130">Gateway  kserve/kserve-ingress-gateway  (Envoy)</text>
+<text class="k" x="32" y="154">gatewayClassName:</text><text class="m" x="158" y="154">envoy</text>
+<text class="k" x="32" y="172">listener http:</text><text class="m" x="136" y="172">port 80, protocol HTTP</text>
+<text class="k" x="32" y="190">allowedRoutes:</text><text class="m" x="136" y="190">namespaces from All</text>
+
+<path class="arrow" d="M110 204 V242"/>
+<circle class="badge" cx="134" cy="223" r="10"/><text class="n" x="134" y="227" text-anchor="middle">2</text>
+<text class="s" x="152" y="227">the route is attached by its parentRef</text>
+
+<!-- HTTPRoute -->
+<rect class="rt" x="16" y="244" width="560" height="136" rx="10"/>
+<text class="h" x="32" y="270">HTTPRoute  &lt;namespace&gt;/demo-model-kserve-route</text>
+<text class="k" x="32" y="294">parentRefs:</text><text class="m" x="116" y="294">Gateway kserve/kserve-ingress-gateway</text>
+<text class="k" x="32" y="312">rule v1-completions-path</text><text class="s" x="212" y="312">(one of the route's rules)</text>
+<text class="k" x="48" y="330">match:</text><text class="m" x="98" y="330">path /&lt;namespace&gt;/demo-model/v1/completions</text>
+<text class="k" x="48" y="348">filter:</text><text class="m" x="104" y="348">URLRewrite to /v1/completions</text>
+<text class="k" x="48" y="366">backendRef:</text><text class="m" x="134" y="366">InferencePool, port 8000</text>
+<text class="w" x="330" y="366">not a regular Service</text>
+
+<path class="arrow" d="M110 380 V418"/>
+<circle class="badge" cx="134" cy="399" r="10"/><text class="n" x="134" y="403" text-anchor="middle">3</text>
+<text class="s" x="152" y="403">the rule's backendRef</text>
+
+<!-- InferencePool -->
+<rect class="pool" x="16" y="420" width="560" height="154" rx="10"/>
+<text class="h" x="32" y="446">InferencePool  &lt;namespace&gt;/demo-model-inference-pool</text>
+<text class="k" x="32" y="470">endpointPickerRef:</text><text class="m" x="166" y="470">Service demo-model-epp-service, port 9002</text>
+<text class="s" x="166" y="486">who picks the Pod: the EPP scheduler</text>
+<text class="k" x="32" y="508">selector:</text><text class="m" x="102" y="508">app.kubernetes.io/name: demo-model,</text>
+<text class="m" x="102" y="524">app.kubernetes.io/part-of: llminferenceservice,</text>
+<text class="m" x="102" y="540">kserve.io/component: workload</text>
+<text class="k" x="32" y="562">targetPorts:</text><text class="m" x="124" y="562">8000</text>
+<text class="s" x="170" y="562">which Pods can be picked: the vLLM Pods</text>
+
+<!-- vLLM Pod -->
+<rect class="pod" x="640" y="104" width="264" height="100" rx="10"/>
+<text class="h" x="656" y="130">vLLM Pod (workload)</text>
+<text class="m" x="656" y="152">&lt;Pod IP&gt;:8000</text>
+<circle class="badge" cx="666" cy="178" r="10"/><text class="n" x="666" y="182" text-anchor="middle">7</text>
+<text class="s" x="684" y="182">inference, then the answer</text>
+
+<path class="arrow" d="M576 140 H638"/>
+<circle class="badge" cx="606" cy="122" r="10"/><text class="n" x="606" y="126" text-anchor="middle">6</text>
+
+<!-- EPP -->
+<rect class="epp" x="640" y="270" width="264" height="190" rx="10"/>
+<text class="h" x="656" y="296">EPP scheduler</text>
+<text class="m" x="656" y="316">demo-model-epp-service :9002</text>
+<circle class="badge" cx="666" cy="342" r="10"/><text class="n" x="666" y="346" text-anchor="middle">5</text>
+<text class="s" x="684" y="346">scores every Pod:</text>
+<text class="m" x="668" y="368">queue-scorer</text>
+<text class="m" x="668" y="386">kv-cache-utilization-scorer</text>
+<text class="m" x="668" y="404">prefix-cache-scorer</text>
+<text class="m" x="668" y="422">no-hit-lru-scorer</text>
+<text class="s" x="668" y="446">returns one Pod address</text>
+
+<path class="ask" d="M540 204 C 560 250, 600 280, 638 300"/>
+<circle class="badge" cx="596" cy="250" r="10"/><text class="n" x="596" y="254" text-anchor="middle">4</text>
+<path class="back" d="M640 330 C 610 320, 590 270, 570 208"/>
+
+<text class="s" x="16" y="606">1 The request reaches Envoy.  2-3 Envoy has read the HTTPRoute and the InferencePool: this path goes to the pool.</text>
+<text class="s" x="16" y="624">4 Envoy asks the EPP over ExtProc gRPC which Pod to use (solid orange); 5 the EPP scores the Pods and answers with one address (dashed).</text>
+<text class="s" x="16" y="642">6 Envoy itself forwards the request to that Pod; the request never passes through the EPP.  7 vLLM answers, back through Envoy.</text>
+</svg>

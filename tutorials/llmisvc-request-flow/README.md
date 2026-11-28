@@ -32,10 +32,10 @@ What you will learn:
 
 ## Request flow overview
 
-<a href="images/request_flow_1.png" target="_blank"><img src="images/request_flow_1.png" width="720" alt="Request flow overview: client, Gateway, HTTPRoute, InferencePool, EPP scheduler, vLLM Pod"></a>
+<a href="images/request-flow-overview.svg" target="_blank"><img src="images/request-flow-overview.svg" width="720" alt="Request flow overview: the client's request reaches the Gateway (Envoy); the HTTPRoute rule for the path points to the InferencePool; Envoy asks the EPP scheduler which Pod to use and then forwards the request to that vLLM Pod itself"></a>
 
-The picture uses the namespace `kserve-demo`; in this tutorial it is `$NS`.
-Click it to open it at full size.
+`<namespace>` in the picture is `$NS` in this tutorial. Click the picture to
+open it at full size.
 
 Key points:
 
@@ -112,7 +112,7 @@ spec:
   template:
     containers:
       - name: main
-        image: public.ecr.aws/q9t5s3a7/vllm-cpu-release-repo:v0.19.0
+        image: docker.io/vllm/vllm-openai-cpu:v0.19.0-x86_64
         securityContext:
           runAsNonRoot: true
           runAsUser: 1000

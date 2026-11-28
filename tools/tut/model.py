@@ -278,6 +278,59 @@ def runs_in_ci(version: str, minors: set[tuple[int, int]]) -> bool:
     return VERSION_RE.match(version) is not None and minor(version) in minors
 
 
+IMAGES_FILE = "catalog/images.yaml"
+IMAGE_MINOR_RE = re.compile(r"^v\d+\.\d+$")
+
+
+def image_repository(image: str) -> str:
+    """`registry/name` of `registry/name:tag` or `registry/name@digest`."""
+    image = image.split("@", 1)[0]
+    head, _, last = image.rpartition("/")
+    return (head + "/" if head else "") + last.split(":", 1)[0]
+
+
+def load_images(root: Path = REPO_ROOT) -> dict[str, dict[tuple[int, int], str]]:
+    """catalog/images.yaml: {name: {KServe minor: image}}. One image per product
+    version; tutorials must use it (lint M002). Empty when the file is absent."""
+    p = root / IMAGES_FILE
+    if not p.exists():
+        return {}
+    data = yaml.safe_load(p.read_text()) or {}
+    out = {}
+    for name, entry in data.items():
+        versions = (entry or {}).get("versions") or {}
+        if not versions:                    # a `version_tag` entry: load_version_tag_images
+            continue
+        out[name] = {minor(k + ".0"): v for k, v in versions.items()
+                     if isinstance(k, str) and IMAGE_MINOR_RE.match(k) and isinstance(v, str)}
+    return out
+
+
+def load_version_tag_images(root: Path = REPO_ROOT) -> list[str]:
+    """catalog/images.yaml `version_tag`: images of the product itself, named
+    without a tag. Their tag is the product version a job runs."""
+    p = root / IMAGES_FILE
+    if not p.exists():
+        return []
+    out = []
+    for entry in (yaml.safe_load(p.read_text()) or {}).values():
+        out += [x for x in ((entry or {}).get("version_tag") or []) if isinstance(x, str)]
+    return sorted(set(out))
+
+
+def load_image_sources(root: Path = REPO_ROOT) -> dict[str, str]:
+    """catalog/images.yaml `ci_source`: {listed image: the same image elsewhere}."""
+    p = root / IMAGES_FILE
+    if not p.exists():
+        return {}
+    out = {}
+    for entry in (yaml.safe_load(p.read_text()) or {}).values():
+        for img, src in ((entry or {}).get("ci_source") or {}).items():
+            if isinstance(img, str) and isinstance(src, str):
+                out[img] = src
+    return out
+
+
 def load_envs(root: Path = REPO_ROOT) -> dict[str, EnvProfile]:
     out: dict[str, EnvProfile] = {}
     edir = root / "envs"

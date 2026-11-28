@@ -294,6 +294,17 @@ def cmd_matrix(a):
     print(json.dumps(m) if a.json else "\n".join(f"{e['tutorial']} @ {e['version']}" for e in m))
 
 
+def cmd_images(a):
+    """./tut images: the images of catalog/images.yaml CI jobs need (one download, shared)."""
+    imgs = [(i, s, "") for i, s in plan.ci_images()]
+    imgs += [(i, i, v) for i, v in plan.ci_version_images()]      # the product's own images, per version
+    if a.json:
+        print(json.dumps([{"image": i, "source": s, **({"version": v} if v else {})} for i, s, v in imgs]))
+    else:        # one line per image: <name> <where CI downloads it> [<the version whose jobs load it>]
+        print("\n".join(" ".join(x for x in row if x) for row in imgs))
+    return 0
+
+
 def cmd_revision(a):
     """./tut revision: older versions of a tutorial (docs/rfc/0002-tutorial-revisions.md)."""
     from . import revision
@@ -454,13 +465,15 @@ def cmd_translation(a):
                 elif st == "draft":
                     todo.append(f"review tutorials/{t.id}/README.{l}.md, then: ./tut translation mark {t.id} {l}")
                 elif st in ("behind", "unmarked"):
-                    todo.append(f"update tutorials/{t.id}/README.{l}.md, then: "
+                    todo.append(f"./tut translation update {t.id} {l}   (only what changed), then: "
                                 f"./tut translation mark {t.id} {l}")
         if todo:
             print("\nNext steps:\n  " + "\n  ".join(todo))
         return
     if a.tcmd == "draft":
         return _translation_draft(a, langs)
+    if a.tcmd == "update":
+        return _translation_update(a, langs)
     if a.tcmd == "todo":
         return _translation_todo(langs)
     if a.lang not in langs:
@@ -472,7 +485,40 @@ def cmd_translation(a):
                  f"or by hand: copy README.md to README.{a.lang}.md, translate prose and code "
                  f"comments (keep the code), then mark it")
     p = lint.mark_translation(t, a.lang)
+    from . import translate_update
+    translate_update.remember_source(REPO_ROOT, t, a.lang, False, t.readme("en").read_text())
     print(f"marked {p.relative_to(REPO_ROOT)} as a translation of the current README.md")
+
+
+def _translation_update(a, langs) -> int:
+    """./tut translation update <id> <lang> [--explainer]: only what changed."""
+    from . import translate, translate_update
+    if a.lang not in langs:
+        sys.exit(f"unknown language {a.lang!r}; supported: {', '.join(langs)}")
+    try:
+        tr = translate.configured()
+    except translate.TranslationError as e:
+        sys.exit(str(e))
+    if tr is None:
+        sys.exit("No AI CLI configured. Pick the one you are logged in to, e.g.\n"
+                 "  ./tut config TUT_AI_TRANSLATE=codex   # or TUT_AI=claude, copilot, cmd:<command>")
+    if not tr.available:
+        sys.exit(f"TUT_AI={tr.name}, but `{tr.argv[0]}` is not on PATH")
+    t = _tutorial(a.id)
+    what = f"explainer/index.{a.lang}.md" if a.explainer else f"README.{a.lang}.md"
+    print(f"→ {t.id} {what}: the changed blocks, with {tr.name} …", flush=True)
+    r = translate_update.update_one(t, a.lang, tr, REPO_ROOT, explainer=a.explainer, base=a.base)
+    if not r.ok:
+        print(f"  ✗ {r.message}")
+        if r.path:
+            print(f"    the result is in {r.path.relative_to(REPO_ROOT)}")
+        return 1
+    print(f"  ✓ {r.message}")
+    if "wrote" in r.message:
+        print("    compare the changed blocks with the English (git diff), then: " +
+              (f"the reader marks it (./tut explain mark {t.id} {a.lang})" if a.explainer
+               else f"./tut translation mark {t.id} {a.lang}"))
+    return 0
 
 
 TODO_STATES = ("missing", "behind", "unmarked")   # an AI can (re)draft these
@@ -783,6 +829,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_matrix)
 
+    s = sub.add_parser("images", help="images of catalog/images.yaml that CI downloads once and shares")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=cmd_images)
+
     s = sub.add_parser("revision", help="older versions of a tutorial: list, todo, keep, start",
                        description="A change made because of a new product version keeps the old "
                                    "tutorial as a frozen revision (tutorials/<id>/revisions/vX.Y/). "
@@ -835,6 +885,16 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("--all", action="store_true",
                    help="every tutorial whose translation is missing or behind: ./tut translation draft --all [ko]")
     d.add_argument("--force", action="store_true", help="re-translate a reviewed, up-to-date translation")
+    u = tsub.add_parser("update", help="translate only the blocks that changed since the translation was made",
+                        description="Keeps the existing translation and sends only the changed blocks of "
+                                    "README.md (or, with --explainer, explainer/index.md) to the AI CLI. "
+                                    "Needs the English the translation was made from: saved by draft, "
+                                    "update and mark, else taken from --base or HEAD.")
+    u.add_argument("id", help="tutorial id")
+    u.add_argument("lang", help="language code, e.g. ko")
+    u.add_argument("--explainer", action="store_true", help="the explainer page instead of the README")
+    u.add_argument("--base", default="origin/main",
+                   help="branch whose English the translation matches (default origin/main)")
     tsub.add_parser("todo", help="only what needs work, with the next command (printed by make precommit)")
     m = tsub.add_parser("mark", help="after reviewing: record that it matches the current README.md")
     m.add_argument("id", help="tutorial id, e.g. llmisvc-anatomy")

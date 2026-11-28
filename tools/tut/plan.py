@@ -39,6 +39,7 @@ EXECUTION_PATHS = (
     "tools/tut/project.py", "project.yaml",
     "tools/install-tools.sh", "tools/local-config.sh",
     ".github/workflows/run-tutorials.yml", ".github/scripts/diagnose.sh",
+    ".github/scripts/ci-images.sh", "catalog/images.yaml",
 )
 
 
@@ -115,6 +116,45 @@ def out_of_window(root: Path = REPO_ROOT) -> list[dict]:
     n = pinned_minor(tutorials, root)
     return [entry(v, x) for t in tutorials for v in variants(t) if not v.errors
             for x in v.tested_versions if not runs_in_ci(x, ci_minors(t, n))]
+
+
+def ci_images(root: Path = REPO_ROOT) -> list[tuple[str, str]]:
+    """Images of catalog/images.yaml that a CI job needs: listed for a version
+    the full matrix runs, for a tutorial whose files name the image. CI
+    downloads each once and shares it (.github/scripts/ci-images.sh)."""
+    from .model import load_images
+    pinned = load_images(root)
+    tutorials = load_tutorials(root)
+    n = pinned_minor(tutorials, root)
+    out = set()
+    for t in tutorials:
+        ms = ci_minors(t, n)
+        for v in variants(t):
+            if v.errors or not v.ci_runnable:
+                continue
+            text = "\n".join(f.read_text() for f in sorted(v.path.rglob("*"))
+                             if f.is_file() and f.suffix in (".yaml", ".yml", ".md")
+                             and (v.revision or REVISIONS_DIR not in f.relative_to(v.path).parts))
+            for x in v.tested_versions:
+                if not runs_in_ci(x, ms):
+                    continue
+                for by_minor in pinned.values():
+                    img = by_minor.get(minor(x))
+                    if img and img in text:
+                        out.add(img)
+    from .model import load_image_sources
+    src = load_image_sources(root)
+    return [(img, src.get(img, img)) for img in sorted(out)]     # (the name tutorials use, where CI gets it)
+
+
+def ci_version_images(root: Path = REPO_ROOT) -> list[tuple[str, str]]:
+    """(image, version): the product's own images (`version_tag` in
+    catalog/images.yaml) for every version the full matrix runs. A job loads
+    the ones of its version."""
+    from .model import load_version_tag_images
+    names = load_version_tag_images(root)
+    versions = sorted({e["version"] for e in full_matrix(root)})
+    return [(f"{n}:{v}", v) for v in versions for n in names]
 
 
 def skipped(root: Path = REPO_ROOT) -> list[dict]:
