@@ -304,6 +304,19 @@ def load_images(root: Path = REPO_ROOT) -> dict[str, dict[tuple[int, int], str]]
     return out
 
 
+def load_image_sources(root: Path = REPO_ROOT) -> dict[str, str]:
+    """catalog/images.yaml `ci_source`: {listed image: the same image elsewhere}."""
+    p = root / IMAGES_FILE
+    if not p.exists():
+        return {}
+    out = {}
+    for entry in (yaml.safe_load(p.read_text()) or {}).values():
+        for img, src in ((entry or {}).get("ci_source") or {}).items():
+            if isinstance(img, str) and isinstance(src, str):
+                out[img] = src
+    return out
+
+
 def load_envs(root: Path = REPO_ROOT) -> dict[str, EnvProfile]:
     out: dict[str, EnvProfile] = {}
     edir = root / "envs"

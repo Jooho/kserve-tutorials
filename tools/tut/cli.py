@@ -297,7 +297,10 @@ def cmd_matrix(a):
 def cmd_images(a):
     """./tut images: the images of catalog/images.yaml CI jobs need (one download, shared)."""
     imgs = plan.ci_images()
-    print(json.dumps(imgs) if a.json else "\n".join(imgs))
+    if a.json:
+        print(json.dumps([{"image": i, "source": s} for i, s in imgs]))
+    else:                      # one line per image: <name tutorials use> <where CI downloads it>
+        print("\n".join(f"{i} {s}" for i, s in imgs))
     return 0
 
 

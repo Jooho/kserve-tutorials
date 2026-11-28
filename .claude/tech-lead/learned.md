@@ -420,3 +420,9 @@ Entry format: what was asked or what happened, what the maintainer said, the rul
   - Two lists of one thing that can drift is a defect they see by themselves (principle 5); derive one from the other (`./tut images`) rather than keep both.
   - Their worry that stays true: changing a line in the catalog changes every tutorial of that version at once and can break them; a catalog change runs every tutorial in CI (EXECUTION_PATHS) and older versions' lines are not edited. "One KServe version, one vLLM version" is their belief, stated as such: if a tutorial ever needs a second one, that is a question for them, not a second catalog entry.
 - Applies to: catalog/images.yaml, lint M002, `./tut images`, ci-images.sh, moving to a new KServe version (add the version's line first), any proposal that puts a variable into a manifest or README command.
+
+### 2026-11-28 Take the images from Docker Hub, not from the AWS registry (relayed)
+- Asked / situation: in PR #59 the `images` job could not pull `public.ecr.aws/q9t5s3a7/vllm-cpu-release-repo:v0.19.0` even alone (job 141012401409, six tries). Nothing was asked; they reacted to the failure.
+- They said: "아놔 그냥 모든 README나 yaml파일에 있는 이미지를 docker로 바꾸는게 좋을거 같은데 굳이 aws거 사용할필요가 없어!" ("just change the images in all README and yaml files to Docker; there is no need to use the AWS one")
+- So: when a registry keeps failing and the same image exists on Docker Hub, they prefer changing the image name the reader sees over more CI machinery around the failing registry. This is their order for the vLLM CPU image; the 2026-11-25 "Image mirroring on hold" worry about changed names does not apply to the publisher's own Docker Hub copy. Not settled by these words: whether "all" includes the frozen revisions (AGENTS.md rule 14); that was put to them as a question, the answer belongs in a new entry.
+- Applies to: catalog/images.yaml, tutorial manifests, CI-016, choice of registry for a new model-server image.

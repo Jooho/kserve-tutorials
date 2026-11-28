@@ -23,23 +23,28 @@ case "${1:-}" in
   list) images ;;
   save)
     dir="${2:?directory}"; mkdir -p "$dir"
-    for img in $(images); do
+    images | while read -r img src; do
+      [ -n "$img" ] || continue
       out=$(archive "$dir" "$img")
       [ -s "$out" ] && { echo "have $img"; continue; }
+      ok=""
       for try in 1 2 3 4 5 6; do
-        if docker pull -q "$img"; then break; fi
-        [ "$try" = 6 ] && { echo "::warning::cannot pull $img; the jobs will pull it themselves"; continue 2; }
-        echo "pull of $img failed (try $try), waiting $((try * 30))s"; sleep $((try * 30))
+        if docker pull -q "${src:-$img}"; then ok=1; break; fi
+        [ "$try" = 6 ] && break
+        echo "pull of ${src:-$img} failed (try $try), waiting $((try * 30))s"; sleep $((try * 30))
       done
+      [ -n "$ok" ] || { echo "::warning::cannot pull ${src:-$img}; the jobs will pull $img themselves"; continue; }
+      # the catalog says src is the same image under another name: give it the name the tutorials use
+      [ -z "$src" ] || [ "$src" = "$img" ] || docker tag "$src" "$img"
       docker save -o "$out" "$img"
-      echo "saved $img: $(du -h "$out" | cut -f1)"
+      echo "saved $img (from ${src:-$img}): $(du -h "$out" | cut -f1)"
     done
     ;;
   load)
     dir="${2:?directory}"; tutorial="${3:?tutorial directory}"
     cluster="${KIND_CLUSTER_NAME:-kind}"
     todo=()
-    for img in $(images); do
+    for img in $(images | cut -d' ' -f1); do
       out=$(archive "$dir" "$img")
       if [ -s "$out" ] && grep -rqF "$img" "$tutorial" --include='*.md' --include='*.yaml' --include='*.yml'; then
         todo+=("$out")

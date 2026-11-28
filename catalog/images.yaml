@@ -8,8 +8,18 @@
 # Moving to a new KServe version: add a line for it, do not change the lines
 # of older versions (their frozen revisions use them and cannot change).
 # The key is the KServe minor (v0.20 covers v0.20.x).
+#
+# ci_source: where CI downloads an image from when its own registry refuses
+# GitHub's runners. It must be the very same image under another name; CI
+# tags it with the listed name before it loads it into the cluster.
 vllm-cpu:
   description: vLLM built for CPU; the llmisvc tutorials serve their model with it
   versions:
+    # v0.18 is the name the frozen revisions use: the vLLM project's registry on
+    # AWS, which answers GitHub's runners with "429" and "Data limit exceeded".
     v0.18: public.ecr.aws/q9t5s3a7/vllm-cpu-release-repo:v0.19.0
-    v0.20: public.ecr.aws/q9t5s3a7/vllm-cpu-release-repo:v0.19.0
+    # The same image as the vLLM project publishes it on Docker Hub.
+    v0.20: docker.io/vllm/vllm-openai-cpu:v0.19.0-x86_64
+  ci_source:
+    # same config digest sha256:8061d4ecfd10... (docker manifest inspect, 2026-11-28)
+    public.ecr.aws/q9t5s3a7/vllm-cpu-release-repo:v0.19.0: docker.io/vllm/vllm-openai-cpu:v0.19.0-x86_64

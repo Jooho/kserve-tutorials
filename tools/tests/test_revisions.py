@@ -346,7 +346,20 @@ def test_M002_one_image_per_product_version_and_ci_images(repo):
     with_image(r, "1.0")                                     # the revision keeps the image of its version
     b = make_tut(repo, "b", versions={"default": "v0.20.0", "tested": ["v0.20.0"]})   # does not use the image
     assert errors(repo) == []
-    assert plan.ci_images(repo) == [f"{IMG}:1.0", f"{IMG}:2.0"]
+    assert plan.ci_images(repo) == [(f"{IMG}:1.0", f"{IMG}:1.0"), (f"{IMG}:2.0", f"{IMG}:2.0")]
+    # the same image under another name for another version, and where CI downloads the old name from
+    cat.write_text(f"vllm-cpu:\n  versions:\n    v0.18: {IMG}:1.0\n    v0.20: hub.example.com/vllm/cpu:1.0-x86_64\n"
+                   f"  ci_source:\n    {IMG}:1.0: hub.example.com/vllm/cpu:1.0-x86_64\n")
+    (a / "manifests" / "cm.yaml").write_text("kind: Pod\nspec:\n  containers:\n  - image: hub.example.com/vllm/cpu:1.0-x86_64\n")
+    assert errors(repo) == []
+    assert plan.ci_images(repo) == [("hub.example.com/vllm/cpu:1.0-x86_64", "hub.example.com/vllm/cpu:1.0-x86_64"),
+                                    (f"{IMG}:1.0", "hub.example.com/vllm/cpu:1.0-x86_64")]
+    with_image(a, "1.0")                                     # the old name in the current tutorial: no longer the v0.20 image
+    assert ("M002", "tutorials/a/manifests/cm.yaml") in errors(repo)
+    cat.write_text(f"vllm-cpu:\n  versions:\n    v0.18: {IMG}:1.0\n    v0.20: {IMG}:2.0\n  ci_source:\n    {IMG}:9.9: x.example.com/y:1\n")
+    assert ("M002", "catalog/images.yaml") in errors(repo)    # ci_source for an image that is not listed
+    cat.write_text(f"vllm-cpu:\n  versions:\n    v0.18: {IMG}:1.0\n    v0.20: {IMG}:2.0\n")
+    with_image(a, "2.0")
     # another tag than the version's line
     with_image(a, "1.0")
     assert ("M002", "tutorials/a/manifests/cm.yaml") in errors(repo)

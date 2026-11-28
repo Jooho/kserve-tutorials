@@ -118,7 +118,7 @@ def out_of_window(root: Path = REPO_ROOT) -> list[dict]:
             for x in v.tested_versions if not runs_in_ci(x, ci_minors(t, n))]
 
 
-def ci_images(root: Path = REPO_ROOT) -> list[str]:
+def ci_images(root: Path = REPO_ROOT) -> list[tuple[str, str]]:
     """Images of catalog/images.yaml that a CI job needs: listed for a version
     the full matrix runs, for a tutorial whose files name the image. CI
     downloads each once and shares it (.github/scripts/ci-images.sh)."""
@@ -142,7 +142,9 @@ def ci_images(root: Path = REPO_ROOT) -> list[str]:
                     img = by_minor.get(minor(x))
                     if img and img in text:
                         out.add(img)
-    return sorted(out)
+    from .model import load_image_sources
+    src = load_image_sources(root)
+    return [(img, src.get(img, img)) for img in sorted(out)]     # (the name tutorials use, where CI gets it)
 
 
 def skipped(root: Path = REPO_ROOT) -> list[dict]:

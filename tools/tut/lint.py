@@ -554,15 +554,19 @@ class Linter:
                     self.err("M002", p, f"{name}: {k!r} is not a product minor like v0.20")
                 elif not isinstance(img, str) or ":" not in img.rsplit("/", 1)[-1] or img.endswith(":latest"):
                     self.err("M002", p, f"{name} {k}: image {img!r} is not pinned to a tag")
-            if len({image_repository(i) for i in versions.values() if isinstance(i, str)}) > 1:
-                self.err("M002", p, f"{name}: the versions name different repositories; one entry is one image")
+            for img, src in ((entry.get("ci_source") or {}) if isinstance(entry.get("ci_source"), dict) else {}).items():
+                if img not in versions.values():
+                    self.err("M002", p, f"{name}: ci_source names {img!r}, which is not one of its versions' images")
+                elif not isinstance(src, str) or ":" not in src.rsplit("/", 1)[-1] or src.endswith(":latest"):
+                    self.err("M002", p, f"{name}: ci_source of {img} is not an image pinned to a tag")
 
     def lint_pinned_images(self, t: Tutorial):
         """M002: a tutorial (and each revision) uses the image listed for every
         version it tests, in its manifests and in its README."""
         if not self.images:
             return
-        repos = {image_repository(next(iter(v.values()))): (name, v) for name, v in self.images.items() if v}
+        # an entry may name the image under another repository for another version
+        repos = {image_repository(img): (name, v) for name, v in self.images.items() for img in v.values()}
         for var in [t, *load_revisions(t)]:
             if var.errors:
                 continue
