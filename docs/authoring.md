@@ -128,6 +128,7 @@ When a tutorial has to change because of a new version (an API, a default, a com
 - `./tut run <id> --version v0.19.0`, `./tut ui` ("My KServe" version) and the site pick the revision tested with that version, by tag, then by minor (v0.19.2 uses what was tested as v0.19.x).
 - The copy includes translations and the explainer as they were: copying them is the one exception to "explainer changes go in their own PR".
 - A change that is not about a version (a typo, more explanation) needs no revision.
+- Images that belong to a KServe version (the vLLM CPU image) are listed in `catalog/images.yaml`, one per version. When you move to a new version, add its line there first; lint [M002] then tells you which manifests and READMEs still name another image. If the new version's image differs from the previous one, a tutorial tested with both cannot name both in one file: lint says so, and the older version goes to a revision first (`./tut revision start`). Do not change the line of an older version: its frozen revisions use it.
 - CI runs two versions of a tutorial: N (`version` in project.yaml, `./tut kserve-version`) if the tutorial tests it, and N-1, the newest version it tests below N (revisions included). Older versions stay in `tested` as "last verified". A tutorial that skipped versions (tested v0.18.0 and v0.20.0, nothing for v0.19) is listed by `./tut revision todo` (`make precommit` prints it). Ask the maintainer, then `./tut revision keep <id>` moves the versions before the gap to a frozen revision.
 
 ## 7. Translations
@@ -156,26 +157,20 @@ Nothing translates on its own: `./tut sync` stays deterministic and offline, and
 
 ### Updating a translation after the English changed
 
-`./tut translation draft` translates the whole README again. That takes 5 to 10 minutes per file and the AI rewords sentences a person already reviewed (it once turned the Grafana panel name "Scheduler Attempts", which stays English because the screen shows it in English, into Korean). When a translation exists and only parts of the English changed, update instead of redoing. The helpers are in `tools/contrib/translation/` (not part of `./tut` yet, backlog B23); they use the same AI CLI as `./tut translation draft` (`TUT_AI_TRANSLATE`, else `TUT_AI`):
+`./tut translation draft` translates the whole README again. That takes 5 to 10 minutes per file and the AI rewords sentences a person already reviewed (it once turned the Grafana panel name "Scheduler Attempts", which stays English because the screen shows it in English, into Korean). When a translation exists, update it instead:
 
 ```bash skip
-# 1. Finish the English first: README, explainer, the review rounds. Translate once, at the end.
-# 2. A tutorial whose English changed in many places: the AI gets the previous English, the reviewed
-#    previous translation (from the base branch) and the new English; it keeps the translation of
-#    every unchanged paragraph and translates only what changed. The usual checks run on the result.
-.venv/bin/python tools/contrib/translation/update_readme.py <id>            # README.ko.md
-.venv/bin/python tools/contrib/translation/update_explainer.py <id>         # explainer/index.ko.md
-# 3. A few sentences changed after that (a review finding, a typo): send only those blocks.
-#    A block is the text between two blank lines; name each changed block by a piece of its new English.
-.venv/bin/python tools/contrib/translation/patch_blocks.py tutorials/<id>/explainer/index.md \
-    tutorials/<id>/explainer/index.ko.md "a few words of the new sentence" "another changed block"
-# 4. Compare what changed with the English (git diff of the .ko.md file), then ./tut translation mark <id> ko.
+# Finish the English first: README, explainer, the review rounds. Translate at the end.
+./tut translation update <id> ko                # README.ko.md: only the blocks that changed
+./tut translation update <id> ko --explainer    # explainer/index.ko.md, the same way
+git diff tutorials/<id>/README.ko.md            # compare the changed blocks with the English
+./tut translation mark <id> ko                  # the README; an explainer is marked by its reader
 ```
 
-- Step 2 still makes the AI write the whole file (5 to 10 minutes); step 3 took about a minute for eight blocks in three files. Use step 3 whenever you can name the changed blocks.
-- Step 3 needs the English and the translation to have the same number of blocks in the same order; the helper refuses otherwise. A translation made by the tools has that shape.
-- Unchanged text must stay byte for byte: check with `git diff` that only the blocks you expected moved.
-- An explainer's translation is never marked by an agent (`./tut explain mark` is the reader's).
+- A block is the text between two blank lines; a fenced code block and a generated `<!-- tut:... -->` region are one block each. An unchanged block keeps its translation byte for byte. A changed block goes to the AI together with its previous English and previous translation, so only what the English change requires moves. Generated regions, HTML comments and code without comments are copied, never translated. The result passes the same checks as a full draft.
+- Measured on llmisvc-request-flow (115 blocks, 2 changed): 14 seconds, against 5 to 10 minutes for a full draft.
+- The command needs the English the translation was made from. `draft`, `update` and `mark` save it under `build/translations/source/` (not in git); without that it is taken from `--base` (default `origin/main`) or `HEAD`, and for a README it must match the `sha=` in the translation's marker. If it cannot be found, or the translation does not have the same blocks as that English, the command says so and changes nothing: translate the whole file once with `draft`.
+- An updated explainer translation is set to `reviewed=no`; never mark it yourself.
 
 ## 8. New tutorial from tested work: `./tut draft`
 
@@ -284,3 +279,8 @@ Each entry: what happened → the rule → evidence. Add one whenever you fix a 
 - **What happened:** on the cluster the llmisvc tutorials and `inferencegraph-ensemble` had shared, a new LLMInferenceService never started: `LLMInferenceServiceConfig "kserve-config-llm-scheduler" not found`. KServe's installer keeps the ClusterServingRuntimes (type kserve) and the LLMInferenceServiceConfigs (type llmisvc) in one Helm release, `kserve-runtime-configs`, and upgrades it with `--set kserve.servingruntime.enabled=$INSTALL_RUNTIMES --set kserve.llmisvcConfigs.enabled=$INSTALL_LLMISVC_CONFIGS`, which default to the types of the current call (`hack/kserve-install.sh`, `hack/setup/infra/manage.kserve-helm.sh` at v0.18.0). Adding kserve upgraded the release with `llmisvcConfigs.enabled=false` and Helm removed the configs; adding llmisvc to a kserve cluster removes the runtimes the same way. The env marker still said `types: kserve,llmisvc`. CI never sees it: every job starts with a fresh cluster.
 - **Rule:** the environment tells the installer about every type on the cluster, not only the one it adds: `kind-kserve/v1` exports `INSTALL_RUNTIMES` and `INSTALL_LLMISVC_CONFIGS` from all types (what the cluster has plus what is added). On reuse it checks that each type it has still has its configs (`kserve-config-llm-scheduler`, at least one ClusterServingRuntime) and otherwise reinstalls that type with `FORCE_UPGRADE=true`, since the installer skips a part it thinks is installed; that also repairs clusters set up before the fix. The fake installer in the tests now upgrades one shared release the way the real one does, so the bug shows there.
 - **Evidence:** seen on 2026-11-22: `helm get values -n kserve kserve-runtime-configs` gave `llmisvcConfigs.enabled: true, servingruntime.enabled: false` at revision 1 (llmisvc install) and the opposite at revision 2 (KServe standard added), and `kubectl get llminferenceserviceconfig -A` found none. Guarded by `test_adding_a_type_keeps_the_configs_of_the_other` (both orders) and `test_a_cluster_that_lost_its_llmisvc_configs_is_repaired_once`, which fail on the setup before the fix. The repair on that cluster (2026-11-23) brought back 8 LLMInferenceServiceConfigs and kept 12 ClusterServingRuntimes; its first installer attempt failed once with `no matches for kind "ClusterStorageContainer"` right after the CRD chart upgrade and the existing retry passed, and the reinstall set `defaultDeploymentMode` back to Knative, which the CI-014 step corrected. A second setup only reused the cluster. On the repaired cluster a new LLMInferenceService came up: `./tut run llmisvc-anatomy` passed (16 steps), and so did `./tut run inferencegraph-ensemble` (25 steps) on the KServe side.
+
+### CI-016 Every e2e job pulled the same model-server image and the registry refused
+- **What happened:** an LLMInferenceService never became Ready within the timeout: the vLLM Pod sat in `ImagePullBackOff`, the events said `429 Too Many Requests` or `toomanyrequests: Data limit exceeded` from `public.ecr.aws`. Each e2e job has its own Kind cluster, so three to six jobs pulled the same 1.1 GB image at once from runners that share addresses. Nothing in the tutorial was wrong; a re-run passed.
+- **Rule:** a model-server image has one entry in `catalog/images.yaml`: one image per KServe version, and every tutorial tested with that version uses exactly it [M002]. CI downloads the images of `./tut images` once (`.github/scripts/ci-images.sh save`, kept in the Actions cache) and each job loads them into its Kind nodes while the tutorial sets up the cluster (`load`). The tutorial keeps the plain image name in its manifest. If the load is late or fails, the kubelet pulls as before. The jobs are no longer limited to four at a time (`max-parallel` is gone). Look at the step "Shared images (what was loaded)" before you blame the registry.
+- **Evidence:** PR #49, PR #55 (429), PR #58 run 46089181053 (`Data limit exceeded`, llmisvc-anatomy on both versions); backlog A10.

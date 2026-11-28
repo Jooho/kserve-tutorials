@@ -325,3 +325,52 @@ def test_ui_serves_the_revision_for_rev(repo):
             assert old["revision"] == "v0.18" and "OLD TEXT" in old["html"]
             assert (await c.get("/api/tutorials/a?rev=r9", headers=h)).status == 404
     asyncio.run(main())
+
+
+# ------------------------------------------------------- pinned images (M002)
+IMG = "registry.example.com/team/vllm-cpu"
+
+
+def with_image(d, tag):
+    (d / "manifests" / "cm.yaml").write_text(f"kind: Pod\nmetadata: {{name: x}}\nspec:\n  containers:\n  - image: {IMG}:{tag}\n")
+
+
+def test_M002_one_image_per_product_version_and_ci_images(repo):
+    pin(repo, "v0.20.0")
+    (repo / "catalog").mkdir(exist_ok=True)
+    cat = repo / "catalog" / "images.yaml"
+    cat.write_text(f"vllm-cpu:\n  versions:\n    v0.18: {IMG}:1.0\n    v0.20: {IMG}:2.0\n")
+    a = make_tut(repo, "a", versions={"default": "v0.20.0", "tested": ["v0.20.0"]})
+    with_image(a, "2.0")
+    r = make_revision(repo, "a", "v0.18", ["v0.18.0"])
+    with_image(r, "1.0")                                     # the revision keeps the image of its version
+    b = make_tut(repo, "b", versions={"default": "v0.20.0", "tested": ["v0.20.0"]})   # does not use the image
+    assert errors(repo) == []
+    assert plan.ci_images(repo) == [f"{IMG}:1.0", f"{IMG}:2.0"]
+    # another tag than the version's line
+    with_image(a, "1.0")
+    assert ("M002", "tutorials/a/manifests/cm.yaml") in errors(repo)
+    with_image(a, "2.0")
+    # the same in the README text
+    (b / "README.md").write_text(GOOD_README + f"\nThe image is `{IMG}:1.0`.\n")
+    assert ("M002", "tutorials/b/README.md") in errors(repo)
+    (b / "README.md").write_text(GOOD_README)
+    # one manifest, two tested versions with different images: that tutorial needs a revision
+    (b / "tutorial.yaml").write_text(yaml.safe_dump(meta("b", versions={"default": "v0.20.0", "tested": ["v0.18.0", "v0.20.0"]})))
+    with_image(b, "2.0")
+    assert ("M002", "tutorials/b/manifests/cm.yaml") in errors(repo)
+    msgs = [x.message for x in lint.Linter(repo).run() if x.code == "M002"]
+    # one message per file that names the image (the README includes the manifest), and it says what to do
+    assert msgs and all("./tut revision start b --to v0.20.0" in m and "one file cannot name both" in m for m in msgs)
+    # a digest instead of the tag is still another image than the listed one
+    (b / "tutorial.yaml").write_text(yaml.safe_dump(meta("b", versions={"default": "v0.20.0", "tested": ["v0.20.0"]})))
+    (b / "manifests" / "cm.yaml").write_text(f"kind: Pod\nspec:\n  containers:\n  - image: {IMG}@sha256:{'ab' * 32}\n")
+    assert ("M002", "tutorials/b/manifests/cm.yaml") in errors(repo)
+    with_image(b, "2.0")
+    # a version without a line: add it first
+    cat.write_text(f"vllm-cpu:\n  versions:\n    v0.18: {IMG}:1.0\n")
+    found = errors(repo)
+    assert ("M002", "tutorials/a/manifests/cm.yaml") in found
+    # the catalog file itself
+    cat.write_text(f"vllm-cpu:\n  versions:\n    v0.20.1: {IMG}:2.0\n    v0.18: other.example.com/x:latest\n")
+    assert ("M002", "catalog/images.yaml") in errors(repo)

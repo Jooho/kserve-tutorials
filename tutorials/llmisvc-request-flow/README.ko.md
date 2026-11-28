@@ -1,4 +1,4 @@
-<!-- tut-translation source=README.md sha=0825af938700 -->
+<!-- tut-translation source=README.md sha=ac0e4f4a13c5 -->
 # Gateway에서 vLLM까지 요청이 지나가는 경로
 
 <!-- tut:header -->
@@ -30,9 +30,9 @@ LLMInferenceService에 `curl`로 요청을 한 번 보내면 클러스터 안에
 
 ## 요청 흐름 한눈에 보기
 
-<a href="images/request_flow_1.png" target="_blank"><img src="images/request_flow_1.png" width="720" alt="클라이언트에서 Gateway, HTTPRoute, InferencePool, EPP 스케줄러를 거쳐 vLLM Pod에 도달하는 요청 흐름"></a>
+<a href="images/request-flow-overview.svg" target="_blank"><img src="images/request-flow-overview.svg" width="720" alt="요청 흐름 개요. 클라이언트의 요청이 Gateway(Envoy)에 도달합니다. 해당 경로의 HTTPRoute 규칙은 InferencePool을 가리킵니다. Envoy는 EPP 스케줄러에 어느 Pod를 사용할지 묻고, 해당 vLLM Pod로 요청을 직접 전달합니다."></a>
 
-그림의 네임스페이스는 `kserve-demo`이며, 이 튜토리얼에서는 `$NS`를 사용합니다.
+그림의 네임스페이스 `<namespace>`는 이 튜토리얼에서 사용하는 `$NS`입니다.
 그림을 클릭하면 원래 크기로 볼 수 있습니다.
 
 요청을 전달할 때 각 구성 요소는 다음과 같이 동작합니다.

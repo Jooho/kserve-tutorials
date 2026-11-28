@@ -27,6 +27,7 @@ tutorials/<id>/README.md + tutorial.yaml ── ./tut sync ──▶ README with
 | One tutorial = one directory, self-contained; shared things are versioned parts (`envs/`, `lib/`) | RFC §4.1, §4.6, §4.7 |
 | README.md (English) is the source; translations follow it, CI runs only English | RFC §4.8, §4.11 |
 | Versions are per tutorial (`versions.tested`), not per branch; `stable` = last fully verified `main` | RFC §4.4, §4.15, release.md |
+| One model-server image per KServe version, listed in `catalog/images.yaml`; tutorials name it literally in their manifests (no variable, no envsubst) and lint M002 keeps them on it; CI downloads it once per workflow and shares it (2026-11-28) | authoring.md CI-016, backlog A10 |
 | A change made because of a new KServe version moves the old versions to a frozen revision (`tutorials/<id>/revisions/vX.Y/`, no exceptions); CI runs two versions per tutorial (N = the version pinned in project.yaml, N-1 = the tutorial's newest tested version below N; a tutorial without N runs only that N-1); skipped versions (a gap between tested minors) are listed by `./tut revision todo` and moved with `./tut revision keep` after the maintainer agrees | RFC 0002, authoring.md section 6 |
 | The KServe version is always pinned in project.yaml (`version`), never the upstream's newest release. The maintainer starts a move to a new version locally (pin, add to `tested`, PR; failing tutorials get a revision and a `status: draft` fix; a person reviews). No scheduled workflow, canary or bot (2026-11-27) | AGENTS.md "A new product version", RFC 0002 section 8 |
 | `stable` moves once a month by schedule, skipped when `main` did not change (schedule off until a first dry run, 2026-11-26) | RFC 0002 section 8, release.md |
@@ -52,7 +53,7 @@ tutorials/<id>/README.md + tutorial.yaml ── ./tut sync ──▶ README with
 | `tutorials/_template/` | what `make new` copies | rarely |
 | `envs/<name>/vN/` | how to build a cluster: `profile.yaml`, `setup.sh`, `teardown.sh`, `tools.env`, `README.md` | frozen once a stable tutorial uses it → `vN+1` |
 | `lib/<name>/vN/` | helper scripts tutorials call as `"$TUT_LIB/<name>/vN/x.sh"` (`module.yaml`) | same freeze rule |
-| `catalog/` | `tags.yaml`, `groups.yaml`, `collections/<id>.yaml` (learning paths), `maintainers.yaml` | anyone, reviewed by owners |
+| `catalog/` | `tags.yaml`, `groups.yaml`, `collections/<id>.yaml` (learning paths), `maintainers.yaml`, `images.yaml` (one model-server image per KServe version, lint M002) | anyone, reviewed by owners |
 | `project.yaml` | product name, title, `version_var`, `version` (the pinned KServe version: N in CI; `./tut kserve-version`), upstream repo, glossary | when moving to a new version |
 | `schema/` | JSON schemas for tutorial.yaml, profile.yaml, module.yaml, tags, collections, project | with `tools/` |
 | `tools/tut/` | the engine (Python), see § 3 | needs tests; rules need approval |
@@ -61,7 +62,7 @@ tutorials/<id>/README.md + tutorial.yaml ── ./tut sync ──▶ README with
 | `tools/install-tools.sh` | downloads an env's pinned CLI tools into `.tools/` | rarely |
 | `tut` | the CLI entry point (uses `.venv` when present) | rarely |
 | `.github/workflows/` | `ci.yml`, `run-tutorials.yml`, `release.yml`, `site.yml` (§ 7) | with care |
-| `.github/scripts/` | `diagnose.sh` (cluster dump on failure) | with care |
+| `.github/scripts/` | `diagnose.sh` (cluster dump on failure), `ci-images.sh` (one download of large images per workflow, shared by the e2e jobs; the list is `./tut images`, from `catalog/images.yaml`) | with care |
 | `.github/CODEOWNERS` | **generated** by `./tut sync` from `owners` | never by hand |
 | `docs/` | this handbook, authoring, migration, CI playbook, release, backlog, RFC, prompts (ready-made first messages for agents) | keep in step with the code |
 | `.claude/` | for AI agents: `agents/tech-lead.md` (the maintainer's stand-in), `agents/project-planner.md` (proposes small plans, files approved ones as issues), `agents/version-scout.md` (which tutorials a new product version breaks, from the upstream changes), `agents/feature-scout.md` (tutorial proposals for a release's new features), `tech-lead/learned.md` (the notebook of the maintainer's answers), `skills/` (Claude Code wrappers around `./tut`) | maintainer, the tech lead (its notebook) |
@@ -85,6 +86,7 @@ tutorials/<id>/README.md + tutorial.yaml ── ./tut sync ──▶ README with
 | `catalog.py` | tags, groups, collections (resolved per version), CODEOWNERS text | test_catalog |
 | `aicli.py` | the one reader of `TUT_AI`, `TUT_AI_REVIEW` and their `_ARGS` (older `TUT_TRANSLATOR*` too); translate, draft and explain keep their own command lines | test_translate, test_draft, test_explain |
 | `translate.py` | AI translation: presets, prompt, mechanical check of the output, `draft_one` | test_translate |
+| `translate_update.py` | `./tut translation update`: split into blocks, diff the previous English against the new one, send only changed blocks to the AI, splice, the same checks as a draft; README and explainer | test_translate_update |
 | `explain.py` | `./tut explain`: AI explainer: live walk (FIFO shell, read-only probes, evidence), checks X001-X005, mark, unattended draft | test_explain |
 | `draft.py` | `./tut draft`: copy input, build prompt and parts catalog, run the AI, prune, coverage, report | test_draft |
 | `scaffold.py` | `./tut new` from the template | test_scaffold |
@@ -169,7 +171,7 @@ The AI CLI runs on the user's machine with the user's login. No API keys are in 
 | Workflow | When | What |
 |---|---|---|
 | `ci.yml` | every PR, push to main | job `check`: `make test`, `make lint BASE=<base>`, `make site`, `./tut affected`; then `e2e / <id> @ <version>` for the affected tutorials only |
-| `run-tutorials.yml` | called by the others | one job per matrix entry: `make doctor`, `./tut run --version V --twice --keep-on-failure --report`, diagnostics on failure, teardown, report artifact |
+| `run-tutorials.yml` | called by the others | job `images`: fill the cache with the images of `./tut images` (`catalog/images.yaml`) when it is empty; then one job per matrix entry (no limit on how many run together): restore that cache and load the images the tutorial names into the Kind nodes in the background, `make doctor`, `./tut run --version V --twice --keep-on-failure --report`, diagnostics on failure, teardown, report artifact |
 | `release.yml` | `make release`; monthly (1st, 05:23 UTC) once turned on after a first dry run | full in-window matrix at one commit; if green, fast-forward `stable`, tag `YYYY.MM.N`, publish the site; scheduled: skip when nothing changed, issue on failure |
 | `site.yml` | push to `stable` | build and publish the site |
 
@@ -177,7 +179,7 @@ What runs in a PR is decided by `plan.affected`:
 - a change under `tutorials/<id>/` runs that tutorial on its in-window versions, and a new or touched `revisions/vX.Y/` on its own;
 - a change under `envs/<env>/` runs the tutorials using that env;
 - a change under `lib/<m>/` runs the tutorials that list it in `uses`;
-- any file in `EXECUTION_PATHS` (runner, parser, setup generator, `project.yaml`, tool installer, local config, `run-tutorials.yml`, diagnose) runs **every** tutorial;
+- any file in `EXECUTION_PATHS` (runner, parser, setup generator, `project.yaml`, tool installer, local config, `run-tutorials.yml`, diagnose, `ci-images.sh`, `catalog/images.yaml`) runs **every** tutorial;
 - a change under `tutorials/<id>/explainer/` runs none (an explainer is never executed);
 - docs and UI changes run none.
 

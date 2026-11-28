@@ -70,6 +70,8 @@ Catalog (catalog/)
 
 Manifests
   M001 container images must be pinned (no `latest`, no missing tag)
+  M002 an image listed in catalog/images.yaml must be the one listed for every
+       product version the tutorial is tested with (one image per version)
 
 Script modules (lib/<name>/v<N>)
   L001 module.yaml invalid, or a script is not executable
@@ -101,8 +103,13 @@ import jsonschema
 import yaml
 
 from . import catalog, generate, markdown, project, shared
-from .model import (LANGS, MODULE_REF_RE, REPO_ROOT, REVISIONS_DIR, VERSION_RE, Tutorial, load_envs,
-                    load_modules, load_revisions, load_schema, load_tutorials, minor, revision_name)
+from .model import (EXPLAINER_DIR, IMAGE_MINOR_RE, IMAGES_FILE, LANGS, MODULE_REF_RE, REPO_ROOT, REVISIONS_DIR,
+                    VERSION_RE, Tutorial, image_repository, load_envs, load_images, load_modules,
+                    load_revisions, load_schema, load_tutorials, minor, revision_name)
+
+# An image reference with a registry host: host[:port]/path:tag
+IMAGE_REF_RE = re.compile(
+    r"(?<![\w./-])((?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?/[a-z0-9._/-]+(?::[A-Za-z0-9._-]+|@sha256:[0-9a-f]{12,}))")
 
 TRANSLATION_RE = re.compile(
     r"<!--\s*tut-translation\s+source=(\S+)\s+sha=([0-9a-f]+)((?:\s+[a-z]+=\S+)*)\s*-->")
@@ -234,6 +241,10 @@ class Linter:
         self.envs = load_envs(root)
         self.modules = load_modules(root)
         try:
+            self.images = load_images(root)
+        except yaml.YAMLError:
+            self.images = {}
+        try:
             self.project = project.load(root)
             self.project_error = None
         except project.ProjectError as e:
@@ -256,9 +267,11 @@ class Linter:
             self.lint_meta(t, schema)
             self.lint_docs(t)
             self.lint_manifests(t)
+            self.lint_pinned_images(t)
             self.lint_explainer(t)
             self.lint_revisions(t, schema)
         self.lint_catalog()
+        self.lint_image_catalog()
         self.lint_envs()
         self.lint_modules()
         if self.base:
@@ -520,6 +533,69 @@ class Linter:
                     continue
                 if ":" not in last or last.endswith(":latest"):
                     self.err("M001", f, f"image {img!r} is not pinned to a tag or digest")
+
+    def lint_image_catalog(self):
+        """M002: catalog/images.yaml itself."""
+        p = self.root / IMAGES_FILE
+        if not p.exists():
+            return
+        try:
+            data = yaml.safe_load(p.read_text()) or {}
+        except yaml.YAMLError as e:
+            self.err("M002", p, f"invalid YAML: {e}")
+            return
+        for name, entry in data.items():
+            versions = (entry or {}).get("versions") if isinstance(entry, dict) else None
+            if not isinstance(versions, dict) or not versions:
+                self.err("M002", p, f"{name}: needs `versions:` (product minor -> image)")
+                continue
+            for k, img in versions.items():
+                if not (isinstance(k, str) and IMAGE_MINOR_RE.match(k)):
+                    self.err("M002", p, f"{name}: {k!r} is not a product minor like v0.20")
+                elif not isinstance(img, str) or ":" not in img.rsplit("/", 1)[-1] or img.endswith(":latest"):
+                    self.err("M002", p, f"{name} {k}: image {img!r} is not pinned to a tag")
+            if len({image_repository(i) for i in versions.values() if isinstance(i, str)}) > 1:
+                self.err("M002", p, f"{name}: the versions name different repositories; one entry is one image")
+
+    def lint_pinned_images(self, t: Tutorial):
+        """M002: a tutorial (and each revision) uses the image listed for every
+        version it tests, in its manifests and in its README."""
+        if not self.images:
+            return
+        repos = {image_repository(next(iter(v.values()))): (name, v) for name, v in self.images.items() if v}
+        for var in [t, *load_revisions(t)]:
+            if var.errors:
+                continue
+            files = [f for f in sorted(var.path.rglob("*"))
+                     if f.is_file() and f.suffix in (".yaml", ".yml", ".md") and f.name != "tutorial.yaml"
+                     and EXPLAINER_DIR not in f.relative_to(var.path).parts
+                     and (var.revision or REVISIONS_DIR not in f.relative_to(var.path).parts)]
+            for f in files:
+                used = set(IMAGE_REF_RE.findall(f.read_text()))
+                for img in sorted(used):
+                    hit = repos.get(image_repository(img))
+                    if not hit:
+                        continue
+                    name, by_minor = hit
+                    tested = [str(v) for v in var.tested_versions if VERSION_RE.match(str(v))]
+                    short = lambda v: "v{}.{}".format(*minor(v))
+                    missing = [v for v in tested if minor(v) not in by_minor]
+                    for ver in missing:
+                        self.err("M002", f, f"{img} is used with {self.project.name if self.project else 'version'} "
+                                 f"{ver}, but {IMAGES_FILE} has no line for {short(ver)} under {name}: add it "
+                                 "(one image per version)")
+                    wants = {by_minor[minor(v)] for v in tested if minor(v) in by_minor}
+                    if len(wants) > 1:
+                        newest = sorted(tested, key=lambda v: minor(v))[-1]
+                        self.err("M002", f, f"{var.id} is tested with {', '.join(tested)}, and {IMAGES_FILE} lists "
+                                 f"different {name} images for them ({', '.join(sorted(wants))}); one file cannot "
+                                 f"name both. Keep the older version as a revision first: "
+                                 f"./tut revision start {var.id} --to {newest}")
+                    elif wants and img not in wants:
+                        want = next(iter(wants))
+                        self.err("M002", f, f"{img}: {IMAGES_FILE} lists {want} for "
+                                 f"{', '.join(sorted({short(v) for v in tested}))} ({name}); every tutorial of "
+                                 "one version uses the same image")
 
     # ----------------------------------------------------------------- envs
     def lint_envs(self):

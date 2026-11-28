@@ -55,9 +55,11 @@ make new T=<id> [TITLE=".."] [OWNER=<handle>]   # new tutorial from tutorials/_t
 ./tut project [--get <key>]         # what project.yaml says (product name, version_var, ...)
 ./tut kserve-version [<version>]    # show or set the pinned KServe version (project.yaml `version`): N in CI
 ./tut tested add <version> --all    # put a new version into versions.tested (moving to a new KServe version)
+./tut images                        # the catalog/images.yaml images CI downloads once and shares
 eval "$(./tut completion)"          # Tab completion for ./tut in this shell
 ./tut translation              # state of every translation + next step
 ./tut translation draft <id> ko   # AI draft via TUT_AI=claude|copilot|codex|cmd:...
+./tut translation update <id> ko [--explainer]   # a translation exists: only the changed blocks go to the AI
 ./tut translation todo         # only what needs work (make precommit prints it)
 ./tut affected --base origin/main   # which tutorials CI will execute for this branch
 ./tut translation mark <id> ko # after reviewing: matches the current README.md
@@ -92,7 +94,7 @@ PYTHONPATH=tools python3 -m pytest -q tools/tests   # when changing tools/
     CLI tools are pinned per environment in `envs/<name>/vN/tools.env` and
     installed into `.tools/<tool>/<version>/` by the environment's setup.
     Docker, git and curl are the user's; we only check them (`./tut doctor`).
-11. **Tags come from `catalog/tags.yaml`, groups from `catalog/groups.yaml`** (add a new one there, with group and
+11. **Tags come from `catalog/tags.yaml`, groups from `catalog/groups.yaml`, version-bound images from `catalog/images.yaml`** (add a new one there, with group and
     description, only if none fits). `.github/CODEOWNERS` is generated from
     `owners` fields by `./tut sync`: never edit it by hand.
 12. **Never push to `stable`.** Only the release workflow moves it, and only
@@ -194,7 +196,10 @@ the upstream's newest release. When the maintainer says "move to v0.21.0":
 
 1. **Pin it.** `./tut kserve-version v0.21.0` checks that the upstream has
    that release and updates `project.yaml`. `./tut tested add v0.21.0 --all`
-   adds it to every stable tutorial; `./tut sync` updates the headers.
+   adds it to every stable tutorial; `./tut sync` updates the headers. Add the
+   version's line to `catalog/images.yaml` (one model-server image per version;
+   if it differs from the previous version's, lint M002 asks for a revision of
+   the tutorials tested with both).
 2. **Ask the version scout** (`.claude/agents/version-scout.md`) what the
    version breaks or changes, from the upstream source. It gives a verdict per
    tutorial (breaks, changes, obsolete, fine, unknown) with evidence on both
@@ -221,8 +226,8 @@ the upstream's newest release. When the maintainer says "move to v0.21.0":
 ## Translations
 
 When you change a tutorial's README.md, bring its translations along in the same
-PR: translate the changed parts yourself or run `./tut translation draft`, review
-the result, and only then `./tut translation mark`. Never mark a translation you
+PR: run `./tut translation update` (only what changed; `./tut translation draft`
+for a new translation), review the result, and only then `./tut translation mark`. Never mark a translation you
 did not check against the English text.
 
 ## Explainers: offer them, then do them unattended

@@ -10,13 +10,53 @@ on:
 permissions: {contents: read}
 
 jobs:
+  # Large images are downloaded once and shared (catalog/images.yaml, backlog A10):
+  # this job fills the cache when it is empty; every e2e job restores it and loads
+  # the images its tutorial names into its Kind nodes. Without the cache a job
+  # pulls from the registry as before, so this job may fail without harm.
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    outputs:
+      key: ${{ steps.list.outputs.key }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ inputs.ref }}"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip, cache-dependency-path: tools/requirements.txt}
+      - run: make setup
+      - id: list
+        name: Which images (./tut images)
+        run: |
+          .github/scripts/ci-images.sh list | tee ci-images.list
+          echo "key=ci-images-$(sha256sum ci-images.list | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ci-images
+          key: ${{ steps.list.outputs.key }}
+          lookup-only: true
+      - name: Pull and save (cache is empty)
+        if: steps.cache.outputs.cache-hit != 'true' && hashFiles('ci-images.list') != ''
+        run: .github/scripts/ci-images.sh save ci-images
+      - uses: actions/cache/save@v4
+        if: steps.cache.outputs.cache-hit != 'true' && hashFiles('ci-images/*.tar') != ''
+        with:
+          path: ci-images
+          key: ${{ steps.list.outputs.key }}
+
   run:
+    needs: images
+    if: ${{ !cancelled() }}
     name: ${{ matrix.tutorial }}${{ matrix.revision && format(' ({0})', matrix.revision) || '' }} @ ${{ matrix.version }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 4
+      # No max-parallel: each job has its own runner and cluster. There was a
+      # limit of 4 while every job pulled the model-server image itself and the
+      # registry answered 429; the shared download above replaces it.
       matrix:
         include: ${{ fromJSON(inputs.matrix) }}
     steps:
@@ -33,15 +73,28 @@ jobs:
           key: tools-${{ runner.os }}-${{ hashFiles('envs/*/*/tools.env') }}
       - name: Machine check
         run: make doctor T=${{ matrix.tutorial }}
+      - name: Shared images (from the cache)
+        if: needs.images.outputs.key != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: ci-images
+          key: ${{ needs.images.outputs.key }}
       - name: Free disk space (model-serving images are large)
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           df -h /
       - name: Run tutorial
         run: |
+          # in the background: when the Kind nodes exist, load the shared images this tutorial names
+          .github/scripts/ci-images.sh load ci-images \
+            "tutorials/${{ matrix.tutorial }}${{ matrix.revision && format('/revisions/{0}', matrix.revision) || '' }}" \
+            > ci-images.log 2>&1 &
           ./tut run "${{ matrix.tutorial }}" \
             --version "${{ matrix.version }}" \
             --twice --keep-on-failure --report report.json
+      - name: Shared images (what was loaded)
+        if: always()
+        run: cat ci-images.log 2>/dev/null || true
       - name: Diagnostics (on failure)
         if: failure()
         run: .github/scripts/diagnose.sh

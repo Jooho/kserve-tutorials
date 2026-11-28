@@ -30,7 +30,7 @@ On failure CI keeps the resources and runs `.github/scripts/diagnose.sh` (step "
 | Symptom in diagnostics | Likely cause |
 |---|---|
 | Pod `Pending`, event `Insufficient cpu/memory` | requests too high for the runner |
-| `ImagePullBackOff` / slow pulls | image tag, registry, image size vs timeout |
+| `ImagePullBackOff` / slow pulls | image tag, registry, image size vs timeout. `429` or `toomanyrequests`: the registry's limit; read the step "Shared images (what was loaded)" and check that the image is in `catalog/images.yaml` (`./tut images`; authoring.md CI-016) |
 | `CrashLoopBackOff`, logs end abruptly / `Illegal instruction` | CPU features or memory limit (OOMKilled in `describe`) |
 | init container still running | model or tokenizer download (network, size) |
 | `connection refused` to a webhook | platform not ready (see authoring.md CI-001) |

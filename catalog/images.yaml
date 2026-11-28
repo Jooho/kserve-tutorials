@@ -1,0 +1,15 @@
+# One image per KServe version (lint M002).
+#
+# A tutorial that uses one of these images must use exactly the image listed
+# for every KServe version it is tested with. So all tutorials of one KServe
+# version run the same model server, and CI can download it once and share it
+# (.github/scripts/ci-images.sh).
+#
+# Moving to a new KServe version: add a line for it, do not change the lines
+# of older versions (their frozen revisions use them and cannot change).
+# The key is the KServe minor (v0.20 covers v0.20.x).
+vllm-cpu:
+  description: vLLM built for CPU; the llmisvc tutorials serve their model with it
+  versions:
+    v0.18: public.ecr.aws/q9t5s3a7/vllm-cpu-release-repo:v0.19.0
+    v0.20: public.ecr.aws/q9t5s3a7/vllm-cpu-release-repo:v0.19.0

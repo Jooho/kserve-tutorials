@@ -221,4 +221,6 @@ def draft_one(t, lang: str, tr: Translator, root: Path | None = None) -> DraftRe
         return DraftResult(False, "rejected, nothing written: " + "; ".join(problems), rej)
     path = lint.write_draft(t, lang, text, tr.name)
     generate.sync(root)
+    from . import translate_update
+    translate_update.remember_source(root, t, lang, False, src)      # for `translation update` later
     return DraftResult(True, f"wrote {path.relative_to(root)} (AI draft, not reviewed)", path)
