@@ -286,12 +286,21 @@ with the InferenceService controller, which this tutorial does not need, so
 install the chart directly. `KEDA_VERSION` is the version KServe's own
 installer uses for this KServe version (`kserve-deps.env`).
 
+The three `--set` lines lower the CPU each KEDA Pod *requests* from the
+chart's 100m to 10m. A request is what the scheduler reserves on the node,
+not what the Pod uses. On a machine with 4 CPUs the environment and the model
+already reserve most of the node, and the second vLLM Pod of Step 8 needs
+200m of what is left.
+
 ```bash run
 KEDA_VERSION="${KEDA_VERSION:-2.18.0}"
 helm repo add kedacore https://kedacore.github.io/charts --force-update
 helm repo update kedacore
 helm upgrade --install keda kedacore/keda --version "$KEDA_VERSION" \
-  -n keda --create-namespace --wait --timeout 5m
+  -n keda --create-namespace --wait --timeout 5m \
+  --set resources.operator.requests.cpu=10m \
+  --set resources.metricServer.requests.cpu=10m \
+  --set resources.webhooks.requests.cpu=10m
 ```
 
 Three Deployments run in the namespace `keda`: the operator, which watches

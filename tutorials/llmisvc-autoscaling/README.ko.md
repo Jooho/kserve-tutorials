@@ -1,4 +1,4 @@
-<!-- tut-translation source=README.md sha=132fb71784f0 -->
+<!-- tut-translation source=README.md sha=6308ecca4435 -->
 # 부하에 맞춰 확장하기 - WVA와 KEDA로 자동 확장
 
 <!-- tut:header -->
@@ -271,12 +271,17 @@ ScaledObject에 이 설정을 지정하면 KEDA가 일반 HPA를 만들고 그 �
 이 튜토리얼에서는 InferenceService 컨트롤러가 필요 없으므로 차트를 직접 설치합니다.
 `KEDA_VERSION`은 현재 KServe 버전에 맞춰 KServe 설치 스크립트에서 사용하는 버전입니다(`kserve-deps.env`).
 
+`--set` 줄 3개는 각 KEDA Pod가 *요청하는* CPU를 차트 기본값인 100m에서 10m로 낮춥니다. CPU 요청량은 Pod의 실제 사용량과 별개로 스케줄러가 노드에서 확보하는 양입니다. CPU가 4개인 머신에서는 환경과 모델이 이미 노드의 CPU 대부분을 확보한 상태입니다. 8단계의 두 번째 vLLM Pod에는 남은 CPU 중 200m가 필요합니다.
+
 ```bash run
 KEDA_VERSION="${KEDA_VERSION:-2.18.0}"
 helm repo add kedacore https://kedacore.github.io/charts --force-update
 helm repo update kedacore
 helm upgrade --install keda kedacore/keda --version "$KEDA_VERSION" \
-  -n keda --create-namespace --wait --timeout 5m
+  -n keda --create-namespace --wait --timeout 5m \
+  --set resources.operator.requests.cpu=10m \
+  --set resources.metricServer.requests.cpu=10m \
+  --set resources.webhooks.requests.cpu=10m
 ```
 
 `keda` 네임스페이스에서는 Deployment 3개가 실행됩니다. 오퍼레이터는 ScaledObject를 감시하고 HPA를 만듭니다.
