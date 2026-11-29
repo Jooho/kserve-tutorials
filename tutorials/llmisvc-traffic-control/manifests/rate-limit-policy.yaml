@@ -1,0 +1,36 @@
+# One rule per tier. A rule applies to the requests whose x-user-tier header
+# (set by the SecurityPolicy, never by the caller) has that value.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: llm-tier-rate-limit
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: demo-model-kserve-route
+  rateLimit:
+    type: Global
+    global:
+      rules:
+        - clientSelectors:
+            - headers:
+                - name: x-user-tier
+                  value: gold
+          limit:
+            requests: 100
+            unit: Minute
+        - clientSelectors:
+            - headers:
+                - name: x-user-tier
+                  value: silver
+          limit:
+            requests: 30
+            unit: Minute
+        - clientSelectors:
+            - headers:
+                - name: x-user-tier
+                  value: bronze
+          limit:
+            requests: 10
+            unit: Minute

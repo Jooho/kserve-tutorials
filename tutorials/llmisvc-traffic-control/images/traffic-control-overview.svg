@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 520" role="img" aria-labelledby="t d">
+<title id="t">API key and rate limit checks at the Gateway</title>
+<desc id="d">A caller sends a request with the header x-api-key to the Envoy proxy of the Gateway kserve-ingress-gateway. Step 1, the API key check from the SecurityPolicy, looks the key up in three Secrets; an unknown key is answered with 401, a known key sets the header x-user-tier to gold, silver or bronze. Step 2, the rate limit check from the BackendTrafficPolicy, asks the envoy-ratelimit service, which keeps one counter per tier and clock minute in Redis; when the budget of the minute is used up the proxy answers 429. Step 3, the request follows the HTTPRoute to the scheduler and a vLLM Pod, unchanged from before.</desc>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1d2330; }
+  .h { font-size: 15px; font-weight: 650; }
+  .s { font-size: 12.5px; fill: #4a5263; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #2b3140; }
+  .n { font-size: 12px; font-weight: 700; fill: #ffffff; }
+  .gw { fill: #f8f9fa; stroke: #868e96; stroke-width: 1.5; }
+  .auth { fill: #e7f5ff; stroke: #1c7ed6; stroke-width: 1.5; }
+  .rl { fill: #fff4e6; stroke: #e8590c; stroke-width: 1.5; }
+  .store { fill: #f3f0ff; stroke: #7048e8; stroke-width: 1.5; }
+  .model { fill: #ebfbee; stroke: #2f9e44; stroke-width: 1.5; }
+  .no { fill: #ffe3e3; stroke: #c92a2a; stroke-width: 1.5; }
+  .badge { fill: #364fc7; }
+  .arrow { stroke: #495057; stroke-width: 1.8; fill: none; marker-end: url(#a); }
+  .ask { stroke: #495057; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; marker-end: url(#a); }
+  .ah { fill: #495057; }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6e9ef; } .s { fill: #b4bccb; } .m { fill: #d5dae3; }
+    .gw { fill: #1b2029; stroke: #868e96; }
+    .auth { fill: #132a3d; stroke: #4dabf7; } .rl { fill: #3a2410; stroke: #ff922b; }
+    .store { fill: #241f3d; stroke: #9775fa; } .model { fill: #16301d; stroke: #51cf66; }
+    .no { fill: #3d1a1a; stroke: #ff8787; } .badge { fill: #5c7cfa; }
+    .arrow, .ask { stroke: #adb5bd; } .ah { fill: #adb5bd; }
+  }
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+
+<!-- caller -->
+<rect class="gw" x="16" y="150" width="130" height="78" rx="10"/>
+<text class="h" x="32" y="178">Caller</text>
+<text class="s" x="32" y="198">sends the header</text>
+<text class="m" x="32" y="216">x-api-key</text>
+<path class="arrow" d="M146 189 H198"/>
+
+<!-- proxy frame -->
+<rect class="gw" x="200" y="60" width="500" height="290" rx="12"/>
+<text class="h" x="216" y="86">Envoy proxy of the Gateway</text>
+<text class="m" x="430" y="86">kserve-ingress-gateway</text>
+
+<!-- 1 api key -->
+<rect class="auth" x="216" y="104" width="220" height="170" rx="10"/>
+<circle class="badge" cx="238" cy="126" r="11"/><text class="n" x="234" y="130">1</text>
+<text class="h" x="256" y="131">API key check</text>
+<text class="s" x="230" y="154">SecurityPolicy, apiKeyAuth</text>
+<text class="s" x="230" y="180">looks the key up in the Secrets;</text>
+<text class="s" x="230" y="198">the entry's name is the client ID</text>
+<text class="s" x="230" y="224">sets the header for step 2:</text>
+<text class="m" x="230" y="243">x-user-tier: gold |</text>
+<text class="m" x="230" y="259">silver | bronze</text>
+<path class="arrow" d="M436 189 H462"/>
+
+<!-- 2 rate limit -->
+<rect class="rl" x="464" y="104" width="220" height="170" rx="10"/>
+<circle class="badge" cx="486" cy="126" r="11"/><text class="n" x="482" y="130">2</text>
+<text class="h" x="504" y="131">Rate limit check</text>
+<text class="s" x="478" y="154">BackendTrafficPolicy, rateLimit</text>
+<text class="s" x="478" y="180">one rule per tier, picked by</text>
+<text class="m" x="478" y="198">x-user-tier</text>
+<text class="m" x="478" y="224">gold 100 / silver 30 /</text>
+<text class="m" x="478" y="240">bronze 10</text>
+<text class="s" x="478" y="259">requests per clock minute</text>
+
+<!-- refusals -->
+<rect class="no" x="236" y="296" width="180" height="40" rx="8"/>
+<text class="m" x="250" y="313">401</text><text class="s" x="282" y="313">unknown or no key</text>
+<text class="s" x="250" y="329">answered by the proxy</text>
+<path class="arrow" d="M326 274 V294"/>
+<rect class="no" x="484" y="296" width="180" height="40" rx="8"/>
+<text class="m" x="498" y="313">429</text><text class="s" x="530" y="313">budget used up</text>
+<text class="s" x="498" y="329">answered by the proxy</text>
+<path class="arrow" d="M574 274 V294"/>
+
+<!-- secrets -->
+<rect class="store" x="216" y="390" width="220" height="110" rx="10"/>
+<text class="h" x="230" y="414">Secrets, one per tier</text>
+<text class="m" x="230" y="436">api-keys-gold</text>
+<text class="m" x="230" y="454">api-keys-silver</text>
+<text class="m" x="230" y="472">api-keys-bronze</text>
+<text class="s" x="230" y="491">entry: client ID = API key</text>
+<path class="ask" d="M286 352 V388"/>
+<text class="s" x="294" y="375">reads the keys</text>
+
+<!-- ratelimit service + redis -->
+<rect class="store" x="464" y="390" width="220" height="110" rx="10"/>
+<text class="h" x="478" y="414">envoy-ratelimit</text>
+<text class="s" x="478" y="434">started by Envoy Gateway;</text>
+<text class="s" x="478" y="452">counts in</text><text class="h" x="536" y="452">Redis</text>
+<text class="s" x="478" y="474">one counter per tier</text>
+<text class="s" x="478" y="491">and clock minute</text>
+<path class="ask" d="M624 352 V388"/>
+<text class="s" x="632" y="375">asks: still room?</text>
+
+<!-- 3 model -->
+<path class="arrow" d="M684 189 H738"/>
+<rect class="model" x="740" y="104" width="164" height="170" rx="10"/>
+<circle class="badge" cx="762" cy="126" r="11"/><text class="n" x="758" y="130">3</text>
+<text class="h" x="780" y="131">As before</text>
+<text class="s" x="754" y="158">HTTPRoute</text>
+<text class="m" x="754" y="176">demo-model-kserve-</text>
+<text class="m" x="754" y="192">route</text>
+<text class="s" x="754" y="216">scheduler (EPP)</text>
+<text class="s" x="754" y="234">vLLM Pod</text>
+<text class="s" x="754" y="258">not changed</text>
+
+<text class="s" x="16" y="30">Both policies attach to the HTTPRoute the LLMInferenceService controller created. The proxy runs them in this order</text>
+<text class="s" x="16" y="48">for every request of that route; a refused request never reaches the scheduler or the model.</text>
+</svg>

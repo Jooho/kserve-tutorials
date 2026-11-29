@@ -1,0 +1,40 @@
+# The same policy with shared: true on every rule: one budget per tier for the
+# whole route. Without it every rule of the HTTPRoute (every path) counts on
+# its own.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: llm-tier-rate-limit
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: demo-model-kserve-route
+  rateLimit:
+    type: Global
+    global:
+      rules:
+        - shared: true
+          clientSelectors:
+            - headers:
+                - name: x-user-tier
+                  value: gold
+          limit:
+            requests: 100
+            unit: Minute
+        - shared: true
+          clientSelectors:
+            - headers:
+                - name: x-user-tier
+                  value: silver
+          limit:
+            requests: 30
+            unit: Minute
+        - shared: true
+          clientSelectors:
+            - headers:
+                - name: x-user-tier
+                  value: bronze
+          limit:
+            requests: 10
+            unit: Minute

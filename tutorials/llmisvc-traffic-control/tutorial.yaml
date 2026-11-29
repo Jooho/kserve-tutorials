@@ -1,0 +1,27 @@
+# Schema: schema/tutorial.schema.json  ·  Rules: ./tut lint  ·  Guide: CONTRIBUTING.md
+id: llmisvc-traffic-control                 # must equal the directory name
+title:
+  en: "Who May Call and How Often - API Keys and Rate Limits at the Gateway"
+  ko: "누가 얼마나 자주 호출할 수 있나요? Gateway의 API 키와 요청 빈도 제한"
+summary:
+  en: Put API key authentication and per-tier request limits in front of an LLMInferenceService with two Envoy Gateway policies, without changing the service.
+  ko: LLMInferenceService는 그대로 두고, Envoy Gateway 정책 두 개로 API 키 인증과 등급별 요청 빈도 제한을 적용합니다.
+status: draft                   # draft -> stable -> deprecated -> archived
+group: llmisvc   # from catalog/groups.yaml: what kind of tutorial (the UI's Groups view)
+env: kind-kserve/v1             # a FROZEN profile under envs/ (required for stable)
+env_options: {types: [llmisvc]}   # LLMInferenceService + its gateway stack
+uses: [llmisvc/v1]              # gateway-url.sh
+namespace: llmisvc-traffic-control          # defaults to the id
+versions:
+  default: v0.20.0              # what readers get
+  tested: [v0.20.0]             # what CI runs (PR, release; N and N-1); must include default
+tags: [llmisvc, envoy-gateway, traffic-control, intermediate]       # from catalog/tags.yaml; add a tag there if none fits
+requires: {gpu: false, cpu: 4, memory: 16Gi}
+langs: [en, ko]                 # en is the source; others are translations
+timeout_minutes: 40
+owners: [Jooho]
+# deprecation:                  # required for deprecated / archived
+#   reason: "WVA was removed from KServe."
+#   since: "2026-11"
+#   last_supported_version: v0.17.1
+#   replacement: other-tutorial-id

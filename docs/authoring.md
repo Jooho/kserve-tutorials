@@ -295,3 +295,8 @@ Each entry: what happened → the rule → evidence. Add one whenever you fix a 
 - **Rule:** before a tutorial that installs components or adds replicas goes to CI, add up the CPU and memory *requests* on the worker node at its fullest point (`kubectl describe node <worker>`, "Allocated resources") and compare them with the runner (4 CPUs, 16 GiB), counting the extra Pod of every rolling restart and every replica the tutorial adds. A local machine with more CPUs hides this. Lower the requests of what the tutorial itself installs; do not touch what the environment installed.
 - **Evidence:** PR #60 run 46219170511 job 141210127716 (step 15, `Insufficient cpu`, node at 98%); the same 3920m on the local cluster at that step. Fix: KEDA's three requests set to 10m in the tutorial's `helm upgrade --install`.
 
+### CI-019 `tee /dev/stderr` emptied the run log
+- **What happened:** a verify block of `llmisvc-traffic-control` showed what it checked with `... | tee /dev/stderr | grep ...`. The run passed, but its log, written with `./tut run ... > run.log 2>&1`, began with zero bytes and the earlier steps were gone. `/dev/stderr` is `/proc/self/fd/2`; when fd 2 is a file, `tee` opens it again with truncation and writes from the start. With output on a terminal or a pipe nothing shows.
+- **Rule:** a block that must both show a value and check it keeps it in a variable: `out=$(...); echo "$out"; echo "$out" | grep ... >/dev/null`. Never `tee /dev/stderr` (or `/dev/stdout`) in a tutorial.
+- **Evidence:** local run on 2026-11-29 (log of 93 lines, starting with NUL bytes); reproduced with `bash -c 'echo first; echo x | tee /dev/stderr >/dev/null; echo after' > f 2>&1` (`first` is gone). The fixed tutorial then passed `--twice` with a complete log.
+
