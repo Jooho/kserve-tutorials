@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" role="img" aria-labelledby="t d">
+<title id="t">One load, minute by minute</title>
+<desc id="d">Timeline of the walk. The load runs from about 21:59:20 to 22:01:39. WVA decides scale-up at 21:59:46 and the HPA raises the Deployment to 2 at 21:59:54, eight seconds later. The new Pod needs until about 22:02:26 to be ready, after the load ended. WVA decides scale-down at 22:02:46. The HPA removes the Pod at 22:07:40, almost five minutes later: which the README explains as its stabilization window of 300 seconds.</desc>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1d2330; }
+  .h { font-size: 15px; font-weight: 650; }
+  .s { font-size: 12.5px; fill: #4a5263; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #2b3140; }
+  .axis { stroke: #868e96; stroke-width: 1.2; }
+  .load { fill: #dbe4ff; stroke: #364fc7; stroke-width: 1.2; }
+  .start { fill: #fff9db; stroke: #e67700; stroke-width: 1.2; }
+  .win { fill: #ebfbee; stroke: #2f9e44; stroke-width: 1.2; }
+  .wva { stroke: #e8590c; stroke-width: 2; }
+  .hpa { stroke: #2f9e44; stroke-width: 2; }
+  .now { stroke: #c92a2a; stroke-width: 2; animation: sweep 8s infinite linear; }
+  @keyframes sweep { 0% { transform: translateX(0) } 100% { transform: translateX(780px) } }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6e9ef; } .s { fill: #b4bccb; } .m { fill: #d5dae3; }
+    .axis { stroke: #adb5bd; } .load { fill: #1c2552; stroke: #748ffc; }
+    .start { fill: #33290a; stroke: #fcc419; } .win { fill: #16301d; stroke: #51cf66; }
+    .wva { stroke: #ff922b; } .hpa { stroke: #51cf66; } .now { stroke: #ff8787; }
+  }
+  @media (prefers-reduced-motion: reduce) { .now { animation: none; opacity: 0; } }
+</style>
+<text class="h" x="20" y="28">One load, minute by minute (times of the walk, UTC)</text>
+
+<text class="s" x="8" y="74">load</text>
+<rect class="load" x="88.9" y="58" width="200.8" height="24" rx="4"/>
+<text class="s" x="298" y="75">50 requests</text>
+
+<text class="s" x="8" y="124">new Pod</text>
+<rect class="start" x="138.0" y="108" width="219.6" height="24" rx="4"/>
+<text class="s" x="146.0" y="125">starting, about 2 min 30 s</text>
+<text class="s" x="396" y="125">ready, idle</text>
+
+<text class="s" x="8" y="174">HPA</text>
+<rect class="win" x="386.4" y="158" width="424.7" height="24" rx="4"/>
+<text class="s" x="396.4" y="175">the HPA keeps 2 for about 5 minutes (4 min 54 s here)</text>
+
+<path class="wva" d="M126.4 50 V230"/>
+<path class="hpa" d="M138.0 50 V200"/>
+<path class="wva" d="M386.4 50 V230"/>
+<path class="hpa" d="M811.1 50 V200"/>
+
+<path class="axis" d="M60 240 H840"/>
+<path class="axis" d="M60.0 236 V244"/><text class="m" x="60.0" y="260" text-anchor="middle">21:59</text>
+<path class="axis" d="M146.7 236 V244"/><text class="m" x="146.7" y="260" text-anchor="middle">22:00</text>
+<path class="axis" d="M233.3 236 V244"/><text class="m" x="233.3" y="260" text-anchor="middle">22:01</text>
+<path class="axis" d="M320.0 236 V244"/><text class="m" x="320.0" y="260" text-anchor="middle">22:02</text>
+<path class="axis" d="M406.7 236 V244"/><text class="m" x="406.7" y="260" text-anchor="middle">22:03</text>
+<path class="axis" d="M493.3 236 V244"/><text class="m" x="493.3" y="260" text-anchor="middle">22:04</text>
+<path class="axis" d="M580.0 236 V244"/><text class="m" x="580.0" y="260" text-anchor="middle">22:05</text>
+<path class="axis" d="M666.7 236 V244"/><text class="m" x="666.7" y="260" text-anchor="middle">22:06</text>
+<path class="axis" d="M753.3 236 V244"/><text class="m" x="753.3" y="260" text-anchor="middle">22:07</text>
+<path class="axis" d="M840.0 236 V244"/><text class="m" x="840.0" y="260" text-anchor="middle">22:08</text>
+
+<text class="m" x="60" y="292">21:59:46</text><text class="s" x="134" y="292">WVA decides scale-up (first orange line): about 25 s into the load, one analysis every 30 s</text>
+<text class="m" x="60" y="312">21:59:54</text><text class="s" x="134" y="312">HPA: New size 2 (green line), 8 s later. The new Pod starts</text>
+<text class="m" x="60" y="332">22:01:39</text><text class="s" x="134" y="332">load ends after about 2 min 20 s. The new Pod is ready about 45 s later: too late for it</text>
+<text class="m" x="60" y="352">22:02:46</text><text class="s" x="134" y="352">WVA decides scale-down (second orange line): both Pods report, nothing is saturated</text>
+<text class="m" x="60" y="372">22:07:40</text><text class="s" x="134" y="372">HPA: New size 1 (green line), 4 min 54 s later</text>
+<path class="now" d="M60 48 V236"/>
+</svg>

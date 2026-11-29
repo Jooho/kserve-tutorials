@@ -13,6 +13,7 @@ against those versions whenever it changes, and before every release.
 |---|---|---|---|---|---|
 | [Two Models, One Answer — InferenceGraph Ensemble and Combiner](tutorials/inferencegraph-ensemble/) | ✅ stable | v0.18.0, v0.20.0 | `inferencegraph` `inferenceservice` `mlserver` `storage` `ensemble` `intermediate` | `kind-kserve/v1` | no |
 | [One Apply, Ten Resources — LLMInferenceService Anatomy](tutorials/llmisvc-anatomy/) | 🚧 draft | v0.20.0 | `llmisvc` `gateway-api-inference-extension` `epp-scheduler` `vllm` `resources` `beginner` | `kind-kserve/v1` | no |
+| [Scale With the Load - WVA and KEDA Autoscaling](tutorials/llmisvc-autoscaling/) | 🚧 draft | v0.20.0 | `llmisvc` `autoscaling` `vllm` `observability` `intermediate` | `kind-kserve/v1` | no |
 | [Through the Scheduler's Eyes - Metric Observation](tutorials/llmisvc-monitoring/) | 🚧 draft | v0.20.0 | `llmisvc` `gateway-api-inference-extension` `epp-scheduler` `vllm` `observability` `intermediate` | `kind-kserve/v1` | no |
 | [Journey of a Request — From Gateway to vLLM](tutorials/llmisvc-request-flow/) | 🚧 draft | v0.20.0 | `llmisvc` `gateway-api-inference-extension` `epp-scheduler` `envoy-gateway` `vllm` `request-flow` `observability` `intermediate` | `kind-kserve/v1` | no |
 
@@ -22,10 +23,11 @@ against those versions whenever it changes, and before every release.
   1. [One Apply, Ten Resources — LLMInferenceService Anatomy](tutorials/llmisvc-anatomy/)
   2. [Journey of a Request — From Gateway to vLLM](tutorials/llmisvc-request-flow/)
   3. [Through the Scheduler's Eyes - Metric Observation](tutorials/llmisvc-monitoring/)
+  4. [Scale With the Load - WVA and KEDA Autoscaling](tutorials/llmisvc-autoscaling/)
 
 **By KServe version**
 
-- **v0.20.0**: [inferencegraph-ensemble](tutorials/inferencegraph-ensemble/), [llmisvc-anatomy](tutorials/llmisvc-anatomy/), [llmisvc-monitoring](tutorials/llmisvc-monitoring/), [llmisvc-request-flow](tutorials/llmisvc-request-flow/)
+- **v0.20.0**: [inferencegraph-ensemble](tutorials/inferencegraph-ensemble/), [llmisvc-anatomy](tutorials/llmisvc-anatomy/), [llmisvc-autoscaling](tutorials/llmisvc-autoscaling/), [llmisvc-monitoring](tutorials/llmisvc-monitoring/), [llmisvc-request-flow](tutorials/llmisvc-request-flow/)
 - **v0.18.0**: [inferencegraph-ensemble](tutorials/inferencegraph-ensemble/), [llmisvc-anatomy (v0.18)](tutorials/llmisvc-anatomy/revisions/v0.18/), [llmisvc-monitoring (v0.18)](tutorials/llmisvc-monitoring/revisions/v0.18/), [llmisvc-request-flow (v0.18)](tutorials/llmisvc-request-flow/revisions/v0.18/)
 
 <!-- /tut -->

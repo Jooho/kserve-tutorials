@@ -17,5 +17,5 @@ members:
   - llmisvc-anatomy
   - llmisvc-request-flow
   - llmisvc-monitoring
-  # planned (from the legacy repository): llmisvc-tracing, llmisvc-traffic-control,
-  # llmisvc-aigateway-route; llmisvc-autoscaling on hold (the maintainer decides)
+  - llmisvc-autoscaling
+  # planned: llmisvc-tracing, llmisvc-traffic-control, llmisvc-aigateway-route

@@ -1,0 +1,16 @@
+# Scrapes vLLM (port "http", 8000) of the LLMInferenceService in this namespace.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: kserve-llmisvc-vllm
+  labels:
+    release: prometheus   # kube-prometheus-stack selects ServiceMonitors by its release name
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/part-of: llminferenceservice
+  endpoints:
+  - port: http
+    path: /metrics
+    interval: 15s
+    scheme: http
