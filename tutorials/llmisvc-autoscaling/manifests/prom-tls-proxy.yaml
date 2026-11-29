@@ -1,0 +1,82 @@
+# An HTTPS front for the Prometheus of the monitoring stack, which serves plain
+# HTTP. WVA only talks to a Prometheus whose URL starts with https://.
+# The init container writes a self-signed certificate; nginx terminates TLS on
+# 9443 and forwards to Prometheus on 9090.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prom-tls-proxy-config
+data:
+  nginx.conf: |
+    events { worker_connections 1024; }
+    http {
+      server {
+        listen 9443 ssl;
+        ssl_certificate /etc/nginx/certs/tls.crt;
+        ssl_certificate_key /etc/nginx/certs/tls.key;
+        location / {
+          proxy_pass http://prometheus-kube-prometheus-prometheus.monitoring.svc:9090;
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prom-tls-proxy
+  labels:
+    app: prom-tls-proxy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prom-tls-proxy
+  template:
+    metadata:
+      labels:
+        app: prom-tls-proxy
+    spec:
+      initContainers:
+        - name: gen-cert
+          image: docker.io/alpine/openssl:3.5.4
+          command: ["sh", "-c"]
+          args:
+            - |
+              openssl req -x509 -newkey rsa:2048 -keyout /certs/tls.key -out /certs/tls.crt \
+                -days 365 -nodes -subj '/CN=prom-tls-proxy.monitoring.svc'
+          volumeMounts:
+            - name: certs
+              mountPath: /certs
+      containers:
+        - name: nginx
+          image: docker.io/library/nginx:1.29.3-alpine
+          ports:
+            - containerPort: 9443
+          readinessProbe:
+            tcpSocket:
+              port: 9443
+            periodSeconds: 3
+          volumeMounts:
+            - name: certs
+              mountPath: /etc/nginx/certs
+              readOnly: true
+            - name: config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+      volumes:
+        - name: certs
+          emptyDir: {}
+        - name: config
+          configMap:
+            name: prom-tls-proxy-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prom-tls-proxy
+spec:
+  selector:
+    app: prom-tls-proxy
+  ports:
+    - port: 9443
+      targetPort: 9443

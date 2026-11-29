@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 380" role="img" aria-labelledby="t d">
+<title id="t">Saturation thresholds, default and lowered</title>
+<desc id="d">Two scales of KV cache use from 0 to 100 percent. With the default thresholds a Pod is saturated from 80 percent and WVA asks for one more replica from 70 percent; the README reports that the load of this tutorial peaks at 37 percent, so nothing happens. With the lowered thresholds a Pod is saturated from 30 percent and WVA asks for one more replica from 5 percent, which the load passes in its first half minute.</desc>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1d2330; }
+  .h { font-size: 15px; font-weight: 650; }
+  .s { font-size: 12.5px; fill: #4a5263; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #2b3140; }
+  .axis { stroke: #868e96; stroke-width: 1.2; }
+  .ok { fill: #ebfbee; stroke: #2f9e44; stroke-width: 1.2; }
+  .react { fill: #fff4e6; stroke: #e8590c; stroke-width: 1.2; }
+  .sat { fill: #ffe3e3; stroke: #c92a2a; stroke-width: 1.2; }
+  .load { fill: #364fc7; }
+  .peak { stroke: #364fc7; stroke-width: 2; stroke-dasharray: 5 4; }
+  .grow { animation: grow 6s infinite ease-out; transform-origin: 80px 0; }
+  @keyframes grow { 0% { transform: scaleX(0) } 70%, 100% { transform: scaleX(1) } }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6e9ef; } .s { fill: #b4bccb; } .m { fill: #d5dae3; }
+    .ok { fill: #16301d; stroke: #51cf66; } .react { fill: #3a2410; stroke: #ff922b; }
+    .sat { fill: #3d1a1a; stroke: #ff8787; } .load { fill: #748ffc; } .peak { stroke: #748ffc; }
+    .axis { stroke: #adb5bd; }
+  }
+  @media (prefers-reduced-motion: reduce) { .grow { animation: none; } }
+</style>
+
+<text class="h" x="20" y="30">Default thresholds: the load ends in the green zone, so WVA changes nothing</text>
+<rect class="ok" x="80" y="50" width="504" height="34"/>
+<rect class="react" x="584" y="50" width="72" height="34"/>
+<rect class="sat" x="656" y="50" width="144" height="34"/>
+<text class="s" x="90" y="72">nothing happens</text>
+<text class="s" x="588" y="72">one more</text>
+<text class="s" x="664" y="72">saturated: no spare</text>
+<rect class="load grow" x="80" y="92" width="266" height="10"/>
+<path class="peak" d="M346 44 V112"/>
+<text class="s" x="354" y="110">peak 37% (README): below 0.70, nothing happens</text>
+<path class="axis" d="M80 124 H800"/>
+<text class="m" x="74" y="142">0</text><text class="m" x="574" y="142">0.70</text><text class="m" x="646" y="142">0.80</text><text class="m" x="790" y="142">1.0</text>
+<text class="s" x="80" y="164">kvCacheThreshold 0.80: saturated from here.   kvSpareTrigger 0.10: one more replica when the spare (0.80 - use) is below 0.10, so from 0.70.</text>
+
+<text class="h" x="20" y="214">Lowered thresholds: the same load passes 0.05 (in the walk after half a minute): one more replica</text>
+<rect class="ok" x="80" y="234" width="36" height="34"/>
+<rect class="react" x="116" y="234" width="180" height="34"/>
+<rect class="sat" x="296" y="234" width="504" height="34"/>
+<text class="s" x="124" y="256">one more replica</text>
+<text class="s" x="360" y="256">Pod saturated: no spare left</text>
+<rect class="load grow" x="80" y="276" width="266" height="10"/>
+<path class="peak" d="M346 228 V296"/>
+<text class="s" x="354" y="294">peak 37% (README): past 0.05 and past 0.30</text>
+<path class="axis" d="M80 308 H800"/>
+<text class="m" x="74" y="326">0</text><text class="m" x="106" y="326">0.05</text><text class="m" x="286" y="326">0.30</text><text class="m" x="790" y="326">1.0</text>
+<text class="s" x="80" y="348">kvCacheThreshold 0.30: saturated from here.   kvSpareTrigger 0.25: one more replica when the spare (0.30 - use) is below 0.25, so from 0.05.</text>
+<text class="s" x="80" y="368">KV cache use of the one vLLM Pod, 0 to 1. The blue bar is the same 50-request load in both rows; only the zones move.</text>
+</svg>

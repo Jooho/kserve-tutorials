@@ -1,0 +1,21 @@
+# Schema: schema/tutorial.schema.json  ·  Rules: ./tut lint  ·  Guide: CONTRIBUTING.md
+id: llmisvc-autoscaling                 # must equal the directory name
+title:
+  en: "Scale With the Load - WVA and KEDA Autoscaling"
+  ko: "부하에 맞춰 늘고 줄기 - WVA와 KEDA 오토스케일링"
+summary:
+  en: Replace replicas with scaling on an LLMInferenceService, install KEDA and WVA, and watch vLLM Pods being added under load and removed afterwards.
+  ko: LLMInferenceService의 replicas를 scaling으로 바꾸고 KEDA와 WVA를 설치한 뒤, 부하에 따라 vLLM Pod가 늘고 줄어드는 것을 관찰합니다.
+status: draft                   # draft -> stable -> deprecated -> archived
+group: llmisvc   # from catalog/groups.yaml: what kind of tutorial (the UI's Groups view)
+env: kind-kserve/v1             # a FROZEN profile under envs/ (required for stable)
+env_options: {types: [llmisvc]}   # LLMInferenceService + its gateway stack
+namespace: llmisvc-autoscaling          # defaults to the id
+versions:
+  default: v0.20.0              # what readers get
+  tested: [v0.20.0]             # what CI runs (PR, release; N and N-1); must include default
+tags: [llmisvc, autoscaling, vllm, observability, intermediate]       # from catalog/tags.yaml; add a tag there if none fits
+requires: {gpu: false, cpu: 4, memory: 16Gi}
+langs: [en, ko]                 # en is the source; others are translations
+timeout_minutes: 75
+owners: [Jooho]
