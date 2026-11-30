@@ -29,6 +29,7 @@ Status: ☐ open · ◐ in progress · ☑ done · ⏸ deferred (see the section
 | B3 | ☐ | **Supported platforms** declared per env (`linux/amd64`, `darwin/arm64`, …) and checked by doctor; find out whether the vLLM CPU image runs on Apple Silicon | CI only covers linux/amd64; GitHub macOS runners cannot run Docker |
 | B4 | ☐ | **Lint: no kind-specific commands in tutorials** (`docker inspect`, `kind-worker`, `kind …`) — only in envs/lib | Keeps tutorials portable (A2) |
 | B5 | ☐ | **Lint: every `kubectl wait` has `--timeout`; no long `sleep`** | authoring.md § Writing good steps |
+| B24 | ☐ | **Lint: no `tee /dev/stderr` or `tee /dev/stdout` in a block** (CI-019): it can be checked mechanically; a new lint rule needs the maintainer's approval (AGENTS.md rule 7). No tutorial, lib or env uses it today (checked 2026-11-29) | 2026-11-29, local `./tut run llmisvc-traffic-control`: the run log was emptied because fd 2 was a file; authoring.md CI-019 |
 | B6 | ☐ | **CI scenario: existing cluster** (provision first, then run the tutorial in bring-your-own mode) | Tests A2 |
 | B7 | ☑ | **CI scenario: run twice on the same cluster** (catches `AlreadyExists`, leftover state, partial re-runs from the UI) | Local runs are rarely on a clean cluster |
 | B9 | ☑ | **Personal settings without `export`**: `.tut.env` (`make config CLUSTER=tut`), loaded by `./tut`, the UI and every setup step; shell > file > default | A reader with an existing `kind` cluster had to remember `export KIND_CLUSTER_NAME=…` in every terminal |

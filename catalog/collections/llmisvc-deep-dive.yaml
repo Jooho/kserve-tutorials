@@ -18,4 +18,5 @@ members:
   - llmisvc-request-flow
   - llmisvc-monitoring
   - llmisvc-autoscaling
-  # planned: llmisvc-tracing, llmisvc-traffic-control, llmisvc-aigateway-route
+  - llmisvc-traffic-control
+  # planned: llmisvc-aigateway-route, llmisvc-tracing

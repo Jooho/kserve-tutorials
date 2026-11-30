@@ -23,6 +23,7 @@ tags:
   request-flow:                      {group: topic, description: "How a request travels to a model"}
   observability:                     {group: topic, description: "Metrics, dashboards, logs"}
   ensemble:                          {group: topic, description: "Combining several models"}
+  traffic-control:                   {group: topic, description: "Who may call a model and how often (authentication, rate limits)"}
   # level
   beginner:                          {group: level, description: "No KServe experience needed"}
   intermediate:                      {group: level, description: "Knows the basic KServe resources"}
