@@ -1,0 +1,88 @@
+# Two budgets per tier on the route of the AIGatewayRoute: requests a minute
+# and tokens a minute. A request must fit both.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: llm-tier-rate-limit
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: demo-model-ai-route
+  rateLimit:
+    type: Global
+    global:
+      rules:
+        # Requests a minute: every request costs 1 (the default cost).
+        - clientSelectors:
+            - headers:
+                - name: x-user-tier
+                  value: gold
+          limit:
+            requests: 100
+            unit: Minute
+        - clientSelectors:
+            - headers:
+                - name: x-user-tier
+                  value: silver
+          limit:
+            requests: 30
+            unit: Minute
+        - clientSelectors:
+            - headers:
+                - name: x-user-tier
+                  value: bronze
+          limit:
+            requests: 10
+            unit: Minute
+        # Tokens a minute. "requests" is the size of the budget; the cost
+        # says what one request takes from it: nothing when it arrives, and
+        # the tokens the sidecar counted when the answer has gone out.
+        - clientSelectors:
+            - headers:
+                - name: x-user-tier
+                  value: gold
+          limit:
+            requests: 5000
+            unit: Minute
+          cost:
+            request:
+              from: Number
+              number: 0
+            response:
+              from: Metadata
+              metadata:
+                namespace: io.envoy.ai_gateway
+                key: llm_total_token
+        - clientSelectors:
+            - headers:
+                - name: x-user-tier
+                  value: silver
+          limit:
+            requests: 1000
+            unit: Minute
+          cost:
+            request:
+              from: Number
+              number: 0
+            response:
+              from: Metadata
+              metadata:
+                namespace: io.envoy.ai_gateway
+                key: llm_total_token
+        - clientSelectors:
+            - headers:
+                - name: x-user-tier
+                  value: bronze
+          limit:
+            requests: 300
+            unit: Minute
+          cost:
+            request:
+              from: Number
+              number: 0
+            response:
+              from: Metadata
+              metadata:
+                namespace: io.envoy.ai_gateway
+                key: llm_total_token
