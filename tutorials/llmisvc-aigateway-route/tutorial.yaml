@@ -1,0 +1,27 @@
+# Schema: schema/tutorial.schema.json  ·  Rules: ./tut lint  ·  Guide: CONTRIBUTING.md
+id: llmisvc-aigateway-route                 # must equal the directory name
+title:
+  en: "Count Tokens, Not Only Requests - Token Limits with AIGatewayRoute"
+  ko: "요청 수만이 아니라 토큰도 세기 - AIGatewayRoute로 토큰 한도 걸기"
+summary:
+  en: Give an LLMInferenceService a route of the Envoy AI Gateway so the Gateway can count the tokens of every answer, and limit each tier by tokens a minute as well as by requests.
+  ko: LLMInferenceService에 Envoy AI Gateway의 route를 연결해 Gateway가 응답마다 토큰 수를 세게 하고, 등급별로 분당 요청 수와 함께 분당 토큰 수도 제한합니다.
+status: draft                   # draft -> stable -> deprecated -> archived
+group: llmisvc   # from catalog/groups.yaml: what kind of tutorial (the UI's Groups view)
+env: kind-kserve/v1             # a FROZEN profile under envs/ (required for stable)
+env_options: {types: [llmisvc]}   # LLMInferenceService + its gateway stack
+uses: [llmisvc/v1]              # gateway-url.sh
+namespace: llmisvc-aigateway-route          # defaults to the id
+versions:
+  default: v0.20.0              # what readers get
+  tested: [v0.20.0]             # what CI runs (PR, release; N and N-1); must include default
+tags: [llmisvc, envoy-gateway, traffic-control, intermediate]       # from catalog/tags.yaml; add a tag there if none fits
+requires: {gpu: false, cpu: 4, memory: 16Gi}
+langs: [en, ko]                 # en is the source; others are translations
+timeout_minutes: 40
+owners: [Jooho]
+# deprecation:                  # required for deprecated / archived
+#   reason: "WVA was removed from KServe."
+#   since: "2026-11"
+#   last_supported_version: v0.17.1
+#   replacement: other-tutorial-id

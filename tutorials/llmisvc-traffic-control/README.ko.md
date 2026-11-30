@@ -1,4 +1,4 @@
-<!-- tut-translation source=README.md sha=56f3fc39c881 -->
+<!-- tut-translation source=README.md sha=0884c8e944fe -->
 # 누가 얼마나 자주 호출할 수 있나요? Gateway의 API 키와 요청 빈도 제한
 
 <!-- tut:header -->
@@ -865,23 +865,30 @@ headers demo-bronze-key-11111 | grep -i '^x-ratelimit-limit: 10,'
 
 정책과 Secret은 네임스페이스를 삭제하면 함께 삭제됩니다. 여기서는 HTTPRoute가 삭제되는
 동안 이를 참조하는 리소스가 없도록 정책과 Secret을 먼저 삭제합니다. 그다음 Envoy Gateway
-릴리스에서 요청 빈도 제한 설정을 제거합니다. `--reuse-values --set ...rateLimit=null`을
+릴리스에서 요청 빈도 제한 설정을 제거합니다. `--reuse-values --set
+...rateLimit=null`을
 쓰면 Helm이 기존 값을 유지합니다. 실습에서도 ConfigMap이 바뀌지 않았습니다.
 `--reset-then-reuse-values`는 차트 기본값 위에 릴리스의 기존 값을 덮어 적용한 뒤, `null`을 적용해 해당 설정을 제거합니다. 실습 후에는 릴리스 값이 튜토리얼 시작 전과 같았고,
 ConfigMap에서 `rateLimit` 항목도 사라졌습니다. 이후 Envoy Gateway가 `envoy-ratelimit`
 Deployment를 제거합니다. 실습에서는 약 1분 30초가 걸렸으며, 마지막 줄에서 삭제가 끝날
-때까지 기다립니다.
+때까지 기다립니다. 릴리스에 해당 설정이 있을 때만 업그레이드를 실행합니다. 제거할 설정이
+없으면 `null` 자체가 저장되어 `rateLimit: null`이라는 줄이 생깁니다.
 
 ```bash cleanup
 kubectl delete -n "$NS" -f manifests/rate-limit-policy-shared.yaml -f manifests/security-policy.yaml \
   -f manifests/api-keys.yaml --ignore-not-found
 kubectl delete llminferenceservice demo-model -n "$NS" --ignore-not-found --wait=true
 kubectl delete namespace "$NS" --ignore-not-found
-EG_VERSION=$(helm list -n envoy-gateway-system --filter '^eg$' -o json \
-  | python3 -c 'import json, sys; print(json.load(sys.stdin)[0]["chart"].rsplit("-", 1)[1])')
-helm upgrade eg oci://docker.io/envoyproxy/gateway-helm --version "$EG_VERSION" \
-  -n envoy-gateway-system --reset-then-reuse-values \
-  --set config.envoyGateway.rateLimit=null
+# 요청 빈도 제한 설정이 있을 때만 제거합니다.
+# "=null"로 다시 업그레이드하면 설정에 "rateLimit: null" 줄이 남습니다.
+if helm get values eg -n envoy-gateway-system -o json \
+  | python3 -c 'import json, sys; v = json.load(sys.stdin) or {}; sys.exit(0 if ((v.get("config") or {}).get("envoyGateway") or {}).get("rateLimit") else 1)'; then
+  EG_VERSION=$(helm list -n envoy-gateway-system --filter '^eg$' -o json \
+    | python3 -c 'import json, sys; print(json.load(sys.stdin)[0]["chart"].rsplit("-", 1)[1])')
+  helm upgrade eg oci://docker.io/envoyproxy/gateway-helm --version "$EG_VERSION" \
+    -n envoy-gateway-system --reset-then-reuse-values \
+    --set config.envoyGateway.rateLimit=null
+fi
 kubectl delete -f manifests/redis.yaml --ignore-not-found
 kubectl wait --for=delete deployment/envoy-ratelimit -n envoy-gateway-system --timeout=300s
 ```

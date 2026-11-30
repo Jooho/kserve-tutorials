@@ -1,0 +1,30 @@
+# A route of the Envoy AI Gateway. Its controller turns it into an HTTPRoute
+# of the same name and adds a sidecar to the Gateway's proxy that reads every
+# request and response of the route as an LLM call.
+apiVersion: aigateway.envoyproxy.io/v1beta1
+kind: AIGatewayRoute
+metadata:
+  name: demo-model-ai-route
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: kserve-ingress-gateway
+      namespace: kserve
+  rules:
+    # No matches: every request of the Gateway that no other route takes.
+    # The backend is the InferencePool KServe created for the service, so
+    # the scheduler (EPP) still picks the Pod.
+    - backendRefs:
+        - group: inference.networking.k8s.io
+          kind: InferencePool
+          name: demo-model-inference-pool
+  # What the sidecar writes down for each answered request, under these
+  # names. A rate limit rule can use any of them as the cost of the request.
+  llmRequestCosts:
+    - metadataKey: llm_input_token
+      type: InputToken
+    - metadataKey: llm_output_token
+      type: OutputToken
+    - metadataKey: llm_total_token
+      type: TotalToken

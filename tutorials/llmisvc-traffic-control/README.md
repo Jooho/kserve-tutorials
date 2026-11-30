@@ -912,18 +912,25 @@ the `null`, which removes the setting: after our runs the release had the
 same values as before the tutorial and the ConfigMap no `rateLimit` entry.
 Envoy Gateway then
 removes the `envoy-ratelimit` Deployment, about a minute and a half later in
-our runs, and the last line waits for that.
+our runs, and the last line waits for that. The upgrade runs only when the
+release has the setting: with nothing to remove, the `null` itself would be
+stored and show up as a line `rateLimit: null`.
 
 ```bash cleanup
 kubectl delete -n "$NS" -f manifests/rate-limit-policy-shared.yaml -f manifests/security-policy.yaml \
   -f manifests/api-keys.yaml --ignore-not-found
 kubectl delete llminferenceservice demo-model -n "$NS" --ignore-not-found --wait=true
 kubectl delete namespace "$NS" --ignore-not-found
-EG_VERSION=$(helm list -n envoy-gateway-system --filter '^eg$' -o json \
-  | python3 -c 'import json, sys; print(json.load(sys.stdin)[0]["chart"].rsplit("-", 1)[1])')
-helm upgrade eg oci://docker.io/envoyproxy/gateway-helm --version "$EG_VERSION" \
-  -n envoy-gateway-system --reset-then-reuse-values \
-  --set config.envoyGateway.rateLimit=null
+# Take the rate limit setting out only if it is there: a second upgrade with
+# "=null" would leave a line "rateLimit: null" in the configuration.
+if helm get values eg -n envoy-gateway-system -o json \
+  | python3 -c 'import json, sys; v = json.load(sys.stdin) or {}; sys.exit(0 if ((v.get("config") or {}).get("envoyGateway") or {}).get("rateLimit") else 1)'; then
+  EG_VERSION=$(helm list -n envoy-gateway-system --filter '^eg$' -o json \
+    | python3 -c 'import json, sys; print(json.load(sys.stdin)[0]["chart"].rsplit("-", 1)[1])')
+  helm upgrade eg oci://docker.io/envoyproxy/gateway-helm --version "$EG_VERSION" \
+    -n envoy-gateway-system --reset-then-reuse-values \
+    --set config.envoyGateway.rateLimit=null
+fi
 kubectl delete -f manifests/redis.yaml --ignore-not-found
 kubectl wait --for=delete deployment/envoy-ratelimit -n envoy-gateway-system --timeout=300s
 ```
