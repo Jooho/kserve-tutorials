@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" role="img" aria-labelledby="t d">
+<title id="t">The routes of the service before and after it refers to the AIGatewayRoute's route</title>
+<desc id="d">Three stages. First: only demo-model-kserve-route, created by KServe, at /namespace/name. Second: after the AIGatewayRoute, a second route demo-model-ai-route at the root of the Gateway, which answers without a key. Third: after the service refers to it, the KServe route is deleted, the old URL answers 404, and the SecurityPolicy and BackendTrafficPolicy attach to demo-model-ai-route.</desc>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1d2330; }
+  .h { font-size: 15px; font-weight: 650; }
+  .s { font-size: 12.5px; fill: #4a5263; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #2b3140; }
+  .n { font-size: 12px; font-weight: 700; fill: #ffffff; }
+  .gw { fill: #f8f9fa; stroke: #868e96; stroke-width: 1.5; }
+  .auth { fill: #e7f5ff; stroke: #1c7ed6; stroke-width: 1.5; }
+  .rl { fill: #fff4e6; stroke: #e8590c; stroke-width: 1.5; }
+  .store { fill: #f3f0ff; stroke: #7048e8; stroke-width: 1.5; }
+  .model { fill: #ebfbee; stroke: #2f9e44; stroke-width: 1.5; }
+  .new { fill: #fff9db; stroke: #e67700; stroke-width: 2; }
+  .no { fill: #ffe3e3; stroke: #c92a2a; stroke-width: 1.5; }
+  .gone { fill: none; stroke: #868e96; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .badge { fill: #364fc7; }
+  .arrow { stroke: #495057; stroke-width: 1.8; fill: none; marker-end: url(#a); }
+  .back { stroke: #2f9e44; stroke-width: 1.8; fill: none; marker-end: url(#b); }
+  .ask { stroke: #495057; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; marker-end: url(#a); }
+  .ah { fill: #495057; } .bh { fill: #2f9e44; }
+  .bar { fill: #e8590c; } .barok { fill: #2f9e44; } .lim { stroke: #c92a2a; stroke-width: 2; stroke-dasharray: 6 4; }
+  .axis { stroke: #868e96; stroke-width: 1.2; }
+  .dot { fill: #364fc7; } .dotb { fill: #2f9e44; }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6e9ef; } .s { fill: #b4bccb; } .m { fill: #d5dae3; }
+    .gw { fill: #1b2029; stroke: #868e96; }
+    .auth { fill: #132a3d; stroke: #4dabf7; } .rl { fill: #3a2410; stroke: #ff922b; }
+    .store { fill: #241f3d; stroke: #9775fa; } .model { fill: #16301d; stroke: #51cf66; }
+    .new { fill: #3a3210; stroke: #fcc419; } .no { fill: #3d1a1a; stroke: #ff8787; } .badge { fill: #5c7cfa; }
+    .arrow, .ask { stroke: #adb5bd; } .ah { fill: #adb5bd; } .back { stroke: #51cf66; } .bh { fill: #51cf66; }
+    .bar { fill: #ff922b; } .barok { fill: #51cf66; } .lim { stroke: #ff8787; } .axis { stroke: #adb5bd; }
+    .dot { fill: #91a7ff; } .dotb { fill: #51cf66; }
+  }
+  
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="bh" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<text class="h" x="20" y="28">1. After Step 1</text>
+<rect class="gw" x="20" y="44" width="270" height="350" rx="12"/>
+<text class="s" x="34" y="68">Gateway kserve-ingress-gateway</text>
+<rect class="model" x="34" y="84" width="242" height="96" rx="10"/>
+<text class="m" x="46" y="108">demo-model-kserve-route</text>
+<text class="s" x="46" y="130">created by KServe (route: {})</text>
+<text class="m" x="46" y="152">/&lt;namespace&gt;/&lt;name&gt;/v1/...</text>
+<text class="s" x="46" y="170">no sidecar on the way</text>
+
+<text class="h" x="315" y="28">2. After Step 4</text>
+<rect class="gw" x="315" y="44" width="270" height="350" rx="12"/>
+<text class="s" x="329" y="68">same Gateway, proxy restarted once</text>
+<rect class="model" x="329" y="84" width="242" height="96" rx="10"/>
+<text class="m" x="341" y="108">demo-model-kserve-route</text>
+<text class="s" x="341" y="130">still there</text>
+<text class="m" x="341" y="152">/&lt;namespace&gt;/&lt;name&gt;/v1/...</text>
+<rect class="new" x="329" y="196" width="242" height="118" rx="10"/>
+<text class="m" x="341" y="220">demo-model-ai-route</text>
+<text class="s" x="341" y="242">created from the AIGatewayRoute</text>
+<text class="m" x="341" y="264">/v1/completions  (matches /)</text>
+<text class="s" x="341" y="286">answers 200 with 52 tokens</text>
+<text class="s" x="341" y="304">no policy yet: open without a key</text>
+
+<text class="h" x="610" y="28">3. After Steps 5 to 7</text>
+<rect class="gw" x="610" y="44" width="270" height="350" rx="12"/>
+<text class="s" x="624" y="68">service: route.http.refs + gateway.refs</text>
+<rect class="gone" x="624" y="84" width="242" height="96" rx="10"/>
+<text class="m" x="636" y="108">demo-model-kserve-route</text>
+<text class="s" x="636" y="130">deleted by KServe</text>
+<text class="s" x="636" y="152">old URL: 404 "unsupported path"</text>
+<rect class="new" x="624" y="196" width="242" height="118" rx="10"/>
+<text class="m" x="636" y="220">demo-model-ai-route</text>
+<text class="s" x="636" y="242">the only HTTPRoute of the service</text>
+<text class="m" x="636" y="264">/v1/completions  (matches /)</text>
+<text class="s" x="636" y="286">status.url is the Gateway root</text>
+<rect class="auth" x="624" y="326" width="116" height="54" rx="8"/>
+<text class="s" x="632" y="348">SecurityPolicy</text><text class="s" x="632" y="366">API key, 401</text>
+<rect class="rl" x="750" y="326" width="116" height="54" rx="8"/>
+<text class="s" x="758" y="348">BackendTraffic-</text><text class="s" x="758" y="366">Policy, 429</text>
+<path class="arrow" d="M292 220 H313"/><path class="arrow" d="M587 220 H608"/>
+</svg>
