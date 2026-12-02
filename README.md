@@ -17,21 +17,23 @@ against those versions whenever it changes, and before every release.
 | [Scale With the Load - WVA and KEDA Autoscaling](tutorials/llmisvc-autoscaling/) | 🚧 draft | v0.20.0 | `llmisvc` `autoscaling` `vllm` `observability` `intermediate` | `kind-kserve/v1` | no |
 | [Through the Scheduler's Eyes - Metric Observation](tutorials/llmisvc-monitoring/) | 🚧 draft | v0.20.0 | `llmisvc` `gateway-api-inference-extension` `epp-scheduler` `vllm` `observability` `intermediate` | `kind-kserve/v1` | no |
 | [Journey of a Request — From Gateway to vLLM](tutorials/llmisvc-request-flow/) | 🚧 draft | v0.20.0 | `llmisvc` `gateway-api-inference-extension` `epp-scheduler` `envoy-gateway` `vllm` `request-flow` `observability` `intermediate` | `kind-kserve/v1` | no |
+| [Where Does the Time Go? - Tracing a Request from the Gateway to the Model](tutorials/llmisvc-tracing/) | 🚧 draft | v0.20.0 | `llmisvc` `envoy-gateway` `epp-scheduler` `vllm` `observability` `intermediate` | `kind-kserve/v1` | no |
 | [Who May Call and How Often - API Keys and Rate Limits at the Gateway](tutorials/llmisvc-traffic-control/) | 🚧 draft | v0.20.0 | `llmisvc` `envoy-gateway` `traffic-control` `intermediate` | `kind-kserve/v1` | no |
 
 **Collections** (reading paths)
 
-- **LLMInferenceService deep dive** — From one YAML to the resources it creates, how a request is routed, how to observe it, how it scales and how to limit who may call it.
+- **LLMInferenceService deep dive** — From one YAML to the resources it creates, how a request is routed, how to observe it, how it scales, how to limit who may call it and where one request spends its time.
   1. [One Apply, Ten Resources — LLMInferenceService Anatomy](tutorials/llmisvc-anatomy/)
   2. [Journey of a Request — From Gateway to vLLM](tutorials/llmisvc-request-flow/)
   3. [Through the Scheduler's Eyes - Metric Observation](tutorials/llmisvc-monitoring/)
   4. [Scale With the Load - WVA and KEDA Autoscaling](tutorials/llmisvc-autoscaling/)
   5. [Who May Call and How Often - API Keys and Rate Limits at the Gateway](tutorials/llmisvc-traffic-control/)
   6. [Count Tokens, Not Only Requests - Token Limits with AIGatewayRoute](tutorials/llmisvc-aigateway-route/)
+  7. [Where Does the Time Go? - Tracing a Request from the Gateway to the Model](tutorials/llmisvc-tracing/)
 
 **By KServe version**
 
-- **v0.20.0**: [inferencegraph-ensemble](tutorials/inferencegraph-ensemble/), [llmisvc-aigateway-route](tutorials/llmisvc-aigateway-route/), [llmisvc-anatomy](tutorials/llmisvc-anatomy/), [llmisvc-autoscaling](tutorials/llmisvc-autoscaling/), [llmisvc-monitoring](tutorials/llmisvc-monitoring/), [llmisvc-request-flow](tutorials/llmisvc-request-flow/), [llmisvc-traffic-control](tutorials/llmisvc-traffic-control/)
+- **v0.20.0**: [inferencegraph-ensemble](tutorials/inferencegraph-ensemble/), [llmisvc-aigateway-route](tutorials/llmisvc-aigateway-route/), [llmisvc-anatomy](tutorials/llmisvc-anatomy/), [llmisvc-autoscaling](tutorials/llmisvc-autoscaling/), [llmisvc-monitoring](tutorials/llmisvc-monitoring/), [llmisvc-request-flow](tutorials/llmisvc-request-flow/), [llmisvc-tracing](tutorials/llmisvc-tracing/), [llmisvc-traffic-control](tutorials/llmisvc-traffic-control/)
 - **v0.18.0**: [inferencegraph-ensemble](tutorials/inferencegraph-ensemble/), [llmisvc-anatomy (v0.18)](tutorials/llmisvc-anatomy/revisions/v0.18/), [llmisvc-monitoring (v0.18)](tutorials/llmisvc-monitoring/revisions/v0.18/), [llmisvc-request-flow (v0.18)](tutorials/llmisvc-request-flow/revisions/v0.18/)
 
 <!-- /tut -->
