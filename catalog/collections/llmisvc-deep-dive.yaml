@@ -5,8 +5,8 @@ title:
   en: LLMInferenceService deep dive
   ko: LLMInferenceService 깊이 보기
 description:
-  en: From one YAML to the resources it creates, how a request is routed, how to observe it, how it scales and how to limit who may call it.
-  ko: YAML 하나가 만드는 리소스부터 요청 라우팅, 관측, 확장, 호출 제한까지.
+  en: From one YAML to the resources it creates, how a request is routed, how to observe it, how it scales, how to limit who may call it and where one request spends its time.
+  ko: YAML 하나가 만드는 리소스부터 요청 라우팅, 관측, 확장, 호출 제한, 요청 하나의 시간 추적까지.
 owners: [Jooho]
 # As a learning path (UI), every member works in one namespace, so a later
 # member reuses what an earlier one created (shared step llmisvc-demo-model).
@@ -20,4 +20,4 @@ members:
   - llmisvc-autoscaling
   - llmisvc-traffic-control
   - llmisvc-aigateway-route
-  # planned: llmisvc-tracing
+  - llmisvc-tracing

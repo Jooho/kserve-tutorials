@@ -1,0 +1,27 @@
+# Schema: schema/tutorial.schema.json  ·  Rules: ./tut lint  ·  Guide: CONTRIBUTING.md
+id: llmisvc-tracing                 # must equal the directory name
+title:
+  en: "Where Does the Time Go? - Tracing a Request from the Gateway to the Model"
+  ko: "어느 구간에서 시간이 걸릴까요? - Gateway에서 모델까지 요청 추적하기"
+summary:
+  en: Send the spans of the Gateway, the scheduler and vLLM to Grafana Tempo, join them into one trace, and read from it where one request spends its time.
+  ko: Gateway, 스케줄러, vLLM의 span을 Grafana Tempo로 보내 하나의 trace로 묶고, 요청 하나를 처리하는 데 걸린 시간을 구간별로 확인합니다.
+status: draft                   # draft -> stable -> deprecated -> archived
+group: llmisvc   # from catalog/groups.yaml: what kind of tutorial (the UI's Groups view)
+env: kind-kserve/v1             # a FROZEN profile under envs/ (required for stable)
+env_options: {types: [llmisvc]}   # LLMInferenceService + its gateway stack
+uses: [llmisvc/v1]              # gateway-url.sh
+namespace: llmisvc-tracing          # defaults to the id
+versions:
+  default: v0.20.0              # what readers get
+  tested: [v0.20.0]             # what CI runs (PR, release; N and N-1); must include default
+tags: [llmisvc, envoy-gateway, epp-scheduler, vllm, observability, intermediate]       # from catalog/tags.yaml; add a tag there if none fits
+requires: {gpu: false, cpu: 4, memory: 16Gi}
+langs: [en, ko]                 # en is the source; others are translations
+timeout_minutes: 45
+owners: [Jooho]
+# deprecation:                  # required for deprecated / archived
+#   reason: "WVA was removed from KServe."
+#   since: "2026-11"
+#   last_supported_version: v0.17.1
+#   replacement: other-tutorial-id

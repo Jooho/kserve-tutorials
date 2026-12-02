@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 520" role="img" aria-labelledby="t d">
+<title id="t">Three programs send their spans to Tempo; the trace ID in the header traceparent joins them</title>
+<desc id="d">A caller sends a request, with or without the header traceparent, to the Envoy proxy of the Gateway kserve-ingress-gateway. The proxy asks the scheduler (EPP) 16 times which Pod to use, handing over the HTTP headers of the request with each call, and then sends the request to the vLLM Pod with a traceparent header of its own that names the same trace ID and its router span. Each of the three programs sends its spans by itself to Grafana Tempo in the namespace tracing on port 4317: the proxy because an EnvoyProxy object is attached to the Gateway, the scheduler and vLLM because of spec.tracing in the LLMInferenceService. Tempo puts the spans with the same trace ID together. Grafana and kubectl read traces from Tempo on port 3200.</desc>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1d2330; }
+  .h { font-size: 15px; font-weight: 650; }
+  .s { font-size: 12.5px; fill: #4a5263; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #2b3140; }
+  .gw { fill: #f8f9fa; stroke: #868e96; stroke-width: 1.5; }
+  .proxy { fill: #e7f5ff; stroke: #1c7ed6; stroke-width: 1.5; }
+  .epp { fill: #fff4e6; stroke: #e8590c; stroke-width: 1.5; }
+  .store { fill: #f3f0ff; stroke: #7048e8; stroke-width: 1.5; }
+  .model { fill: #ebfbee; stroke: #2f9e44; stroke-width: 1.5; }
+  .arrow { stroke: #495057; stroke-width: 1.8; fill: none; marker-end: url(#a); }
+  .span { stroke: #7048e8; stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; marker-end: url(#b); }
+  .ah { fill: #495057; } .bh { fill: #7048e8; }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6e9ef; } .s { fill: #b4bccb; } .m { fill: #d5dae3; }
+    .gw { fill: #1b2029; stroke: #868e96; }
+    .proxy { fill: #132a3d; stroke: #4dabf7; } .epp { fill: #3a2410; stroke: #ff922b; }
+    .store { fill: #241f3d; stroke: #9775fa; } .model { fill: #16301d; stroke: #51cf66; }
+    .arrow { stroke: #adb5bd; } .ah { fill: #adb5bd; }
+    .span { stroke: #9775fa; } .bh { fill: #9775fa; }
+  }
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="bh" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+
+<text class="s" x="16" y="28">Solid arrows: the request. Dashed arrows: spans. Each program sends its own spans to Tempo;</text>
+<text class="s" x="16" y="46">they become one trace only if they carry the same trace ID, handed on in the header traceparent.</text>
+
+<!-- caller -->
+<rect class="gw" x="16" y="92" width="150" height="96" rx="10"/>
+<text class="h" x="32" y="120">Caller</text>
+<text class="s" x="32" y="142">may send the header</text>
+<text class="m" x="32" y="160">traceparent</text>
+<text class="s" x="32" y="178">with its own trace ID</text>
+<path class="arrow" d="M166 140 H228"/>
+
+<!-- proxy -->
+<rect class="proxy" x="230" y="70" width="270" height="150" rx="10"/>
+<text class="h" x="246" y="96">Envoy proxy of the Gateway</text>
+<text class="s" x="246" y="118">traces because of the EnvoyProxy object</text>
+<text class="s" x="246" y="136">attached to the Gateway (Step 3)</text>
+<text class="s" x="246" y="162">its spans:</text>
+<text class="m" x="246" y="180">ingress, router,</text>
+<text class="m" x="246" y="198">16 x ExternalProcessor.Process</text>
+
+<!-- vllm -->
+<path class="arrow" d="M500 112 H628"/>
+<text class="s" x="512" y="88">traceparent of the</text>
+<text class="s" x="512" y="104">proxy: same trace ID</text>
+<rect class="model" x="630" y="70" width="274" height="150" rx="10"/>
+<text class="h" x="646" y="96">vLLM Pod</text>
+<text class="s" x="646" y="118">traces because of spec.tracing in the</text>
+<text class="s" x="646" y="136">LLMInferenceService (Step 4)</text>
+<text class="s" x="646" y="162">its span, under the proxy's router:</text>
+<text class="m" x="646" y="180">llm_request</text>
+<text class="s" x="646" y="198">with the times inside the model</text>
+
+<!-- scheduler -->
+<path class="arrow" d="M300 220 V288"/>
+<text class="s" x="312" y="250">16 calls, each with the</text>
+<text class="s" x="312" y="266">request's HTTP headers</text>
+<rect class="epp" x="230" y="290" width="270" height="132" rx="10"/>
+<text class="h" x="246" y="316">Scheduler (EPP)</text>
+<text class="s" x="246" y="338">traces because of spec.tracing (Step 4)</text>
+<text class="s" x="246" y="364">its spans, 16 of each:</text>
+<text class="m" x="246" y="382">gateway.request</text>
+<text class="m" x="246" y="400">gateway.request_orchestration</text>
+
+<!-- tempo -->
+<rect class="store" x="630" y="290" width="274" height="132" rx="10"/>
+<text class="h" x="646" y="316">Grafana Tempo</text>
+<text class="s" x="760" y="316">namespace tracing</text>
+<text class="s" x="646" y="340">spans come in on port 4317 (OTLP)</text>
+<text class="s" x="646" y="364">puts the spans with the same</text>
+<text class="s" x="646" y="382">trace ID together: 51 spans from</text>
+<text class="s" x="646" y="400">three senders for one request</text>
+<path class="span" d="M470 220 C470 262 560 300 628 318"/>
+<path class="span" d="M500 356 H628"/>
+<path class="span" d="M767 220 V288"/>
+
+<!-- readers -->
+<rect class="gw" x="630" y="456" width="274" height="50" rx="10"/>
+<text class="h" x="646" y="486">Grafana, kubectl</text>
+<text class="s" x="778" y="486">read on port 3200</text>
+<path class="arrow" d="M767 454 V424"/>
+</svg>

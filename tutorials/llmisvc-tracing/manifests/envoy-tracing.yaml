@@ -1,0 +1,17 @@
+# Settings for the Envoy proxy of one Gateway. It lives in the Gateway's
+# namespace; the Gateway refers to it with spec.infrastructure.parametersRef.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: tracing
+  namespace: kserve
+spec:
+  telemetry:
+    tracing:
+      samplingRate: 100        # keep every request; far too many for production
+      provider:
+        type: OpenTelemetry
+        backendRefs:
+          - name: tempo
+            namespace: tracing
+            port: 4317
