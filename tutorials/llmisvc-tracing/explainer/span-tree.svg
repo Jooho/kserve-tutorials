@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 446" role="img" aria-labelledby="t d">
+<title id="t">The joined trace as a tree</title>
+<desc id="d">The caller named span 00000000000000aa in traceparent and never sent it. Under it hang ingress from the proxy and 16 gateway.request spans from the scheduler. Under ingress hang 16 ExternalProcessor.Process spans and router; under router hangs llm_request from vLLM. Under each gateway.request hangs one gateway.request_orchestration. 51 spans in all.</desc>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1d2330; }
+  .h { font-size: 15px; font-weight: 650; }
+  .s { font-size: 12.5px; fill: #4a5263; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #2b3140; }
+  .gw { fill: #f8f9fa; stroke: #868e96; stroke-width: 1.5; }
+  .px { fill: #e7f5ff; stroke: #1c7ed6; stroke-width: 1.5; }
+  .sch { fill: #fff4e6; stroke: #e8590c; stroke-width: 1.5; }
+  .model { fill: #ebfbee; stroke: #2f9e44; stroke-width: 1.5; }
+  .store { fill: #f3f0ff; stroke: #7048e8; stroke-width: 1.5; }
+  .ghost { fill: none; stroke: #868e96; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .arrow { stroke: #495057; stroke-width: 1.8; fill: none; marker-end: url(#a); }
+  .ask { stroke: #495057; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; marker-end: url(#a); }
+  .span { stroke: #7048e8; stroke-width: 1.5; fill: none; stroke-dasharray: 2 4; marker-end: url(#p); }
+  .tree { stroke: #868e96; stroke-width: 1.5; fill: none; }
+  .ah { fill: #495057; } .ph { fill: #7048e8; }
+  .dot { fill: #364fc7; } .sd { fill: #7048e8; }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6e9ef; } .s { fill: #b4bccb; } .m { fill: #d5dae3; }
+    .gw { fill: #1b2029; stroke: #868e96; }
+    .px { fill: #132a3d; stroke: #4dabf7; } .sch { fill: #3a2410; stroke: #ff922b; }
+    .model { fill: #16301d; stroke: #51cf66; } .store { fill: #241f3d; stroke: #9775fa; }
+    .ghost { stroke: #adb5bd; } .tree { stroke: #adb5bd; }
+    .arrow, .ask { stroke: #adb5bd; } .ah { fill: #adb5bd; }
+    .span { stroke: #b197fc; } .ph { fill: #b197fc; }
+    .dot { fill: #91a7ff; } .sd { fill: #b197fc; }
+  }
+  
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ph" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<text class="h" x="20" y="28">The joined trace: 51 spans, and who hangs under whom</text>
+<rect class="ghost" x="20" y="46" width="330" height="44" rx="8"/>
+<text class="m" x="34" y="66">span 00000000000000aa</text><text class="s" x="34" y="83">the caller's: named in traceparent, never sent</text>
+<path class="tree" d="M40 90 V132 H68"/><path class="tree" d="M40 132 V352 H68"/>
+<rect class="px" x="70" y="110" width="300" height="44" rx="8"/>
+<text class="m" x="84" y="130">ingress</text><text class="s" x="84" y="147">1, from the proxy: the whole request</text>
+<path class="tree" d="M90 154 V196 H118"/><path class="tree" d="M90 196 V256 H118"/>
+<rect class="px" x="120" y="174" width="330" height="44" rx="8"/>
+<text class="m" x="134" y="194">ExternalProcessor.Process</text><text class="s" x="134" y="211">16, from the proxy: one per scheduler call</text>
+<rect class="px" x="120" y="234" width="330" height="44" rx="8"/>
+<text class="m" x="134" y="254">router</text><text class="s" x="134" y="271">1, from the proxy: the call to the Pod</text>
+<path class="tree" d="M140 278 V300 H168"/>
+<rect class="model" x="170" y="284" width="330" height="36" rx="8"/>
+<text class="m" x="184" y="307">llm_request</text><text class="s" x="290" y="307">1, from vLLM</text>
+<rect class="sch" x="70" y="332" width="330" height="44" rx="8"/>
+<text class="m" x="84" y="352">gateway.request</text><text class="s" x="84" y="369">16, from the scheduler</text>
+<path class="tree" d="M90 376 V408 H118"/>
+<rect class="sch" x="120" y="390" width="330" height="36" rx="8"/>
+<text class="m" x="134" y="413">gateway.request_orchestration</text><text class="s" x="372" y="413">16</text>
+<rect class="gw" x="530" y="110" width="350" height="110" rx="10"/>
+<text class="h" x="546" y="136">Why llm_request hangs under router</text>
+<text class="s" x="546" y="158">Envoy sends the request to the Pod with a</text>
+<text class="s" x="546" y="176">traceparent of its own: same trace ID,</text>
+<text class="s" x="546" y="194">router as the sender. vLLM continues there.</text>
+<rect class="gw" x="530" y="290" width="350" height="136" rx="10"/>
+<text class="h" x="546" y="316">Why gateway.request does not hang</text>
+<text class="h" x="546" y="336">under ExternalProcessor.Process</text>
+<text class="s" x="546" y="358">The scheduler takes its parent from the</text>
+<text class="s" x="546" y="376">traceparent in the request's headers. There</text>
+<text class="s" x="546" y="394">it is still the caller's, so these spans land</text>
+<text class="s" x="546" y="412">next to ingress, not inside it.</text>
+</svg>
