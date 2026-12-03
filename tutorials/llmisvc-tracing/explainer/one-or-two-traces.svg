@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 370" role="img" aria-labelledby="t d">
+<title id="t">With a trace ID from the caller there is one trace, without it there are two</title>
+<desc id="d">Left: the caller sends traceparent; the proxy, the scheduler and vLLM use its trace ID and Tempo holds one trace of 51 spans. Right: the caller sends none; the proxy starts a trace that vLLM joins, 19 spans, and the scheduler starts another of 32 spans whose root is one of its gateway.request spans.</desc>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1d2330; }
+  .h { font-size: 15px; font-weight: 650; }
+  .s { font-size: 12.5px; fill: #4a5263; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #2b3140; }
+  .gw { fill: #f8f9fa; stroke: #868e96; stroke-width: 1.5; }
+  .px { fill: #e7f5ff; stroke: #1c7ed6; stroke-width: 1.5; }
+  .sch { fill: #fff4e6; stroke: #e8590c; stroke-width: 1.5; }
+  .model { fill: #ebfbee; stroke: #2f9e44; stroke-width: 1.5; }
+  .store { fill: #f3f0ff; stroke: #7048e8; stroke-width: 1.5; }
+  .ghost { fill: none; stroke: #868e96; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .arrow { stroke: #495057; stroke-width: 1.8; fill: none; marker-end: url(#a); }
+  .ask { stroke: #495057; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; marker-end: url(#a); }
+  .span { stroke: #7048e8; stroke-width: 1.5; fill: none; stroke-dasharray: 2 4; marker-end: url(#p); }
+  .tree { stroke: #868e96; stroke-width: 1.5; fill: none; }
+  .ah { fill: #495057; } .ph { fill: #7048e8; }
+  .dot { fill: #364fc7; } .sd { fill: #7048e8; }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6e9ef; } .s { fill: #b4bccb; } .m { fill: #d5dae3; }
+    .gw { fill: #1b2029; stroke: #868e96; }
+    .px { fill: #132a3d; stroke: #4dabf7; } .sch { fill: #3a2410; stroke: #ff922b; }
+    .model { fill: #16301d; stroke: #51cf66; } .store { fill: #241f3d; stroke: #9775fa; }
+    .ghost { stroke: #adb5bd; } .tree { stroke: #adb5bd; }
+    .arrow, .ask { stroke: #adb5bd; } .ah { fill: #adb5bd; }
+    .span { stroke: #b197fc; } .ph { fill: #b197fc; }
+    .dot { fill: #91a7ff; } .sd { fill: #b197fc; }
+  }
+  
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ph" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="gw" x="20" y="20" width="420" height="330" rx="12"/>
+<text class="h" x="36" y="48">The caller sends traceparent</text>
+<text class="s" x="36" y="68">everyone uses the caller's trace ID</text>
+<rect class="store" x="36" y="84" width="388" height="250" rx="10"/>
+<text class="h" x="52" y="110">1 trace, 51 spans</text>
+<rect class="px" x="52" y="124" width="356" height="56" rx="8"/>
+<text class="s" x="64" y="146">proxy: 18</text><text class="m" x="64" y="166">ingress, router, 16 x ...Process</text>
+<rect class="sch" x="52" y="190" width="356" height="72" rx="8"/>
+<text class="s" x="64" y="212">scheduler: 32</text><text class="m" x="64" y="232">16 x gateway.request</text><text class="m" x="64" y="250">16 x gateway.request_orchestration</text>
+<rect class="model" x="52" y="272" width="356" height="48" rx="8"/>
+<text class="s" x="64" y="294">vLLM: 1</text><text class="m" x="64" y="312">llm_request</text>
+<rect class="gw" x="460" y="20" width="420" height="330" rx="12"/>
+<text class="h" x="476" y="48">The caller sends no traceparent</text>
+<text class="s" x="476" y="68">the proxy and the scheduler each make up a trace ID</text>
+<rect class="store" x="476" y="84" width="388" height="118" rx="10"/>
+<text class="h" x="492" y="110">the proxy's trace, 19 spans</text>
+<rect class="px" x="492" y="122" width="220" height="64" rx="8"/>
+<text class="s" x="504" y="144">proxy: 18</text><text class="m" x="504" y="164">ingress, router,</text><text class="m" x="504" y="180">16 x ...Process</text>
+<rect class="model" x="724" y="122" width="124" height="64" rx="8"/>
+<text class="s" x="736" y="144">vLLM: 1</text><text class="m" x="736" y="164">llm_request</text>
+<rect class="store" x="476" y="214" width="388" height="120" rx="10"/>
+<text class="h" x="492" y="240">the scheduler's trace, 32 spans</text>
+<rect class="sch" x="492" y="252" width="356" height="68" rx="8"/>
+<text class="s" x="504" y="272">one gateway.request is the root, the other 15</text><text class="s" x="504" y="290">have a gateway.request as their parent;</text><text class="m" x="504" y="310">16 x gateway.request_orchestration</text>
+</svg>

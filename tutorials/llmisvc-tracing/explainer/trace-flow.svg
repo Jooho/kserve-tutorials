@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" role="img" aria-labelledby="t d">
+<title id="t">One request, three senders of spans, one place that keeps them</title>
+<desc id="d">A caller sends a request with a trace ID to the Envoy proxy of the Gateway. Envoy asks the scheduler 16 times over ExtProc and sends the request to the vLLM Pod. The proxy, the scheduler and vLLM each send their spans to Tempo over OTLP on port 4317. Grafana reads the traces from Tempo on port 3200.</desc>
+<style>
+  text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #1d2330; }
+  .h { font-size: 15px; font-weight: 650; }
+  .s { font-size: 12.5px; fill: #4a5263; }
+  .m { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #2b3140; }
+  .gw { fill: #f8f9fa; stroke: #868e96; stroke-width: 1.5; }
+  .px { fill: #e7f5ff; stroke: #1c7ed6; stroke-width: 1.5; }
+  .sch { fill: #fff4e6; stroke: #e8590c; stroke-width: 1.5; }
+  .model { fill: #ebfbee; stroke: #2f9e44; stroke-width: 1.5; }
+  .store { fill: #f3f0ff; stroke: #7048e8; stroke-width: 1.5; }
+  .ghost { fill: none; stroke: #868e96; stroke-width: 1.5; stroke-dasharray: 6 5; }
+  .arrow { stroke: #495057; stroke-width: 1.8; fill: none; marker-end: url(#a); }
+  .ask { stroke: #495057; stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; marker-end: url(#a); }
+  .span { stroke: #7048e8; stroke-width: 1.5; fill: none; stroke-dasharray: 2 4; marker-end: url(#p); }
+  .tree { stroke: #868e96; stroke-width: 1.5; fill: none; }
+  .ah { fill: #495057; } .ph { fill: #7048e8; }
+  .dot { fill: #364fc7; } .sd { fill: #7048e8; }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6e9ef; } .s { fill: #b4bccb; } .m { fill: #d5dae3; }
+    .gw { fill: #1b2029; stroke: #868e96; }
+    .px { fill: #132a3d; stroke: #4dabf7; } .sch { fill: #3a2410; stroke: #ff922b; }
+    .model { fill: #16301d; stroke: #51cf66; } .store { fill: #241f3d; stroke: #9775fa; }
+    .ghost { stroke: #adb5bd; } .tree { stroke: #adb5bd; }
+    .arrow, .ask { stroke: #adb5bd; } .ah { fill: #adb5bd; }
+    .span { stroke: #b197fc; } .ph { fill: #b197fc; }
+    .dot { fill: #91a7ff; } .sd { fill: #b197fc; }
+  }
+  .dot { offset-path: path("M170 140 H230 H470 H630"); animation: go 8s linear infinite; }
+  .s1 { offset-path: path("M470 190 L588 328"); animation: sp 8s linear infinite; }
+  .s2 { offset-path: path("M470 310 L556 356"); animation: sp 8s linear infinite; }
+  .s3 { offset-path: path("M720 200 L672 326"); animation: sp 8s linear infinite; }
+  @keyframes go { 0% { offset-distance: 0%; opacity: 1; } 45% { offset-distance: 100%; opacity: 1; } 50%, 100% { offset-distance: 100%; opacity: 0; } }
+  @keyframes sp { 0%, 50% { offset-distance: 0%; opacity: 0; } 55% { offset-distance: 0%; opacity: 1; } 90% { offset-distance: 100%; opacity: 1; } 95%, 100% { offset-distance: 100%; opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .dot, .sd { animation: none; opacity: 0; } }
+</style>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 0L10 5L0 10z"/></marker>
+  <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ph" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="gw" x="20" y="100" width="150" height="80" rx="10"/>
+<text class="h" x="36" y="128">Caller</text><text class="s" x="36" y="150">sends a trace ID in</text><text class="m" x="36" y="168">traceparent</text>
+<path class="arrow" d="M170 140 H228"/>
+<rect class="px" x="230" y="80" width="240" height="120" rx="10"/>
+<text class="h" x="246" y="106">Envoy proxy of the Gateway</text>
+<text class="s" x="246" y="128">spans it sends:</text>
+<text class="m" x="246" y="148">ingress, router,</text>
+<text class="m" x="246" y="166">16 x ExternalProcessor.Process</text>
+<text class="s" x="246" y="188">switched on by an EnvoyProxy</text>
+<path class="arrow" d="M470 140 H628"/>
+<text class="s" x="486" y="112">the request, with</text><text class="s" x="486" y="130">Envoy's own</text><text class="m" x="486" y="160">traceparent</text>
+<rect class="model" x="630" y="80" width="250" height="120" rx="10"/>
+<text class="h" x="646" y="106">vLLM Pod</text>
+<text class="s" x="646" y="128">span it sends:</text>
+<text class="m" x="646" y="148">llm_request</text>
+<text class="s" x="646" y="170">queue, prefill and decode time</text><text class="s" x="646" y="188">are attributes of that span</text>
+<path class="ask" d="M330 200 V258"/><path class="ask" d="M370 260 V202"/>
+<text class="s" x="40" y="226">Envoy asks 16 times (ExtProc);</text><text class="s" x="40" y="244">the request does not pass through</text>
+<rect class="sch" x="230" y="260" width="240" height="100" rx="10"/>
+<text class="h" x="246" y="286">Scheduler (EPP)</text>
+<text class="s" x="246" y="308">spans it sends:</text>
+<text class="m" x="246" y="328">16 x gateway.request</text>
+<text class="m" x="246" y="346">16 x gateway.request_orchestration</text>
+<rect class="store" x="560" y="330" width="180" height="80" rx="10"/>
+<text class="h" x="576" y="358">Tempo</text><text class="s" x="576" y="380">receives spans: OTLP,</text><text class="s" x="576" y="398">gRPC 4317</text>
+<rect class="store" x="770" y="330" width="110" height="80" rx="10"/>
+<text class="h" x="786" y="358">Grafana</text><text class="s" x="786" y="380">reads traces</text><text class="s" x="786" y="398">HTTP 3200</text>
+<path class="arrow" d="M770 370 H742"/>
+<path class="span" d="M470 190 L588 328"/>
+<path class="span" d="M470 310 L556 356"/>
+<path class="span" d="M720 200 L672 326"/>
+<text class="s" x="40" y="320">dotted arrows: spans,</text><text class="s" x="40" y="338">sent after the work</text>
+<circle class="dot" r="7"/>
+<circle class="sd s1" r="5"/><circle class="sd s2" r="5"/><circle class="sd s3" r="5"/>
+</svg>
