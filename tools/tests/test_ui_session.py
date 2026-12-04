@@ -237,7 +237,7 @@ def test_cancelled_queue_resets_the_steps_that_never_started(tmp_path):
                          if e.get("type") == "block" and e["idx"] == idx), None)
 
         async def until(pred, what, timeout=30):
-            # wait for the event, not for a guessed time (backlog B22: slow runners)
+            # wait for the event, not for a guessed time (slow runners)
             for _ in range(int(timeout / 0.05)):
                 if pred():
                     return

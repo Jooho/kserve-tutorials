@@ -6,8 +6,7 @@
                                                        several: TUT_AI_REVIEW=claude,codex
 
 Callers (translate, draft, explain) keep their own command lines per tool: what
-the CLI may do differs per job. They share how the choice is read (backlog B19:
-two readers of the same variables had drifted apart, see CI-013).
+the CLI may do differs per job. They share how the choice is read (two readers of the same variables had drifted apart, see CI-013).
 """
 from __future__ import annotations
 

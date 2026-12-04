@@ -22,7 +22,7 @@ to break. Then the document for your task below.
 | Change `envs/`, `lib/` (shared parts) | docs/authoring.md § Shared parts, then RFC §4.6 |
 | Change `tools/`, `schema/`, rules or workflows | [docs/rfc/0001-repository-structure.md](docs/rfc/0001-repository-structure.md) |
 | Release, `stable` branch, Makefile or release workflow | [docs/release.md](docs/release.md) |
-| Plan or pick up structural work | [docs/handbook.md](docs/handbook.md), then [docs/backlog.md](docs/backlog.md) — known problems with evidence; update an item's status when you finish it |
+| Plan or pick up structural work | [docs/handbook.md](docs/handbook.md), then [docs/backlog.md](docs/backlog.md) — known problems with evidence; delete an item when you finish it |
 | Translate a tutorial | docs/authoring.md § Translations |
 | Make or update a tutorial's AI explainer (teaching page with diagrams) | [docs/explainer.md](docs/explainer.md) |
 | Anything else / you are unsure | [docs/handbook.md](docs/handbook.md) |
@@ -183,7 +183,7 @@ maintainer says so.
 
 - docs/backlog.md stays the record of problems with their evidence; an issue is
   the order to work on one of them. When an issue from the backlog is done,
-  update the backlog item as before.
+  delete its backlog item.
 - Other agents (Codex, Copilot): read the planner's file and follow it
   yourself; filing issues still needs the maintainer's approval in the
   conversation.

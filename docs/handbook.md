@@ -183,7 +183,7 @@ What runs in a PR is decided by `plan.affected`:
 - a change under `tutorials/<id>/explainer/` runs none (an explainer is never executed);
 - docs and UI changes run none.
 
-There is no scheduled run (removed 2026-11-27): what a PR does not touch is next verified by a release run (`make release`) or by the PR that moves the pinned version.
+There is no scheduled run: what a PR does not touch is next verified by a release run (`make release`) or by the PR that moves the pinned version.
 
 ## 8. Easy to break (and what protects it)
 

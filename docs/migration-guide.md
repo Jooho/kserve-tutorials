@@ -112,7 +112,7 @@ On failure the runner prints the README line of the failing block.
 ## 8. Open the pull request
 
 - One tutorial per PR. CI runs lint, then executes only this tutorial.
-- When CI is green, change `status: draft` → `stable` in the same PR or a follow-up. Stable needs frozen parts: the env and every `uses` module must have `frozen: true` [T007, L004] (backlog D2: freezing `kind-kserve/v1` and `llmisvc/v1` is still open).
+- When CI is green, change `status: draft` → `stable` in the same PR or a follow-up. Stable needs frozen parts: the env and every `uses` module must have `frozen: true` [T007, L004].
 
 ## Checklist
 

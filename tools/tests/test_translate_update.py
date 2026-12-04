@@ -1,4 +1,4 @@
-"""`./tut translation update`: only the changed blocks go to the AI (backlog B23)."""
+"""`./tut translation update`: only the changed blocks go to the AI."""
 from __future__ import annotations
 
 import json

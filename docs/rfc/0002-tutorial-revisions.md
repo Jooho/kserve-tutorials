@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| Status | Decided 2026-11-25 (section 3); implemented except the pilot (section 9, step 4) and "last verified" dates (backlog D6) |
+| Status | Decided 2026-11-25 (section 3); implemented except "last verified" dates (backlog D6) |
 | Author | @Jooho |
 | Created | 2026-11-26 |
-| Closes | backlog C1, C8 |
+| Closes | backlog C8 |
 
 ## 1. Summary
 
@@ -15,7 +15,7 @@ CI runs two versions per tutorial (N, the KServe version pinned in project.yaml,
 
 ## 2. Motivation
 
-- Today a tutorial has one README for every version in `versions.tested`. When KServe v0.20 removes something v0.18 needs, the only choices are to keep the README on the old version or to break it for old readers (backlog C1; KServe master already removed the scheduler's tokenizer sidecar that `llmisvc-anatomy` explains).
+- Today a tutorial has one README for every version in `versions.tested`. When KServe v0.20 removes something v0.18 needs, the only choices are to keep the README on the old version or to break it for old readers (KServe master already removed the scheduler's tokenizer sidecar that `llmisvc-anatomy` explains).
 - A reader on an older KServe should not have to find an old git commit to read the tutorial that matches their cluster.
 - CI cost grows with tutorials x versions; one LLM tutorial is about 10 minutes.
 
@@ -104,7 +104,7 @@ The same rule everywhere: `./tut run <id> --version v`, `./tut ui`, the static s
 ### Window
 
 - PR CI: a changed tutorial runs on each in-window version in its `tested`, and a new or touched revision on its own versions.
-- No scheduled run (removed 2026-11-27).
+- No scheduled run.
 - Release: the same set. Out-of-window versions stay in `tested`; they are not run and are shown as "last verified <date>, <commit>" once results are recorded (backlog D6); `./tut matrix --out-of-window` lists them.
 - N is `version` in project.yaml, always pinned and required (`./tut kserve-version` shows it, `./tut kserve-version <ver>` sets it after checking that the upstream has that release). Nothing reads the upstream's newest release by itself. A tested version above the pin is a lint error [T009]. N-1 is per tutorial: the newest minor in its `tested` (revisions included) below N. A tutorial that does not test N yet runs only that one. Older versions stay in `tested` ("last verified"). A current tutorial that skipped versions (a gap between its tested minors, like v0.18.0 and v0.20.0) is listed by `./tut revision todo` (also printed by `make precommit`). The maintainer decides, then a local agent runs `./tut revision keep <id>`: the copy from the base branch becomes `revisions/vX.Y/` with the versions before the gap, and the current tutorial drops them.
 
@@ -158,8 +158,8 @@ Done in one change (the maintainer asked for one commit), except where noted.
 1. This document; handbook decisions, backlog, AGENTS.md, ci-playbook section 5.
 2. Schema (`revisions/`, `frozen`) and the lint rules of section 7, with tests.
 3. `./tut revision start`, `keep` and `todo`, version resolution (section 6) in run, catalog, matrix, affected and release; sync skips `revisions/`; header link; the window in `plan.py` and docs/release.md; the explainer exception in AGENTS.md.
-4. Pilot: move `llmisvc-anatomy` to the next KServe version with its first revision (backlog C2). Not done yet: it needs a version-scout report and a run on a cluster.
-5. Removed 2026-11-27: the weekly workflow (`scheduled.yml`: full run, canary, bot PR, `new-release` and `ci-window` issues). Added instead: `version` in project.yaml, `./tut kserve-version`, `./tut tested add --all`, lint T009.
+4. Pilot: `llmisvc-anatomy`, `llmisvc-monitoring` and `llmisvc-request-flow` moved to v0.20.0, each with its first revision (`revisions/v0.18/`).
+5. The pinned version: `version` in project.yaml, `./tut kserve-version`, `./tut tested add --all`, lint T009. The maintainer starts a move to a new version.
 6. UI and site: a "my KServe version" selector; the sidebar lists what is available for it, revisions labelled; content, run and explainer follow it; the matrix shows current or vX.Y per cell.
 
 Also: the monthly release schedule (`release.yml`), the `feature-scout` agent (`.claude/agents/feature-scout.md`) and the issue template (`.github/ISSUE_TEMPLATE/tutorial-proposal.yml`). "Last verified <date>, <commit>" for out-of-window versions needs recorded results (backlog D6); until then release notes mark them "not run".
