@@ -257,7 +257,6 @@ The rules have their own tests (`tools/tests/`), so changing a rule is a reviewe
 | Workflow | Trigger | Does |
 |---|---|---|
 | `ci.yml` | pull request, push to main | lint (`--base`), rule tests, site build; then **executes only affected tutorials** with their `versions.default` |
-| (removed 2026-11-27) `scheduled.yml` | - | The weekly full matrix and the canary were removed: the maintainer moves the repository to a new KServe version by hand (RFC 0002 section 8) |
 | `release.yml` | manual (`make release`) | Full matrix at one commit of `main`; if everything passes, fast-forwards `stable`, tags `YYYY.MM.N`, publishes the site |
 | `site.yml` | push to `stable`, called by `release.yml` | Builds and publishes the site to GitHub Pages |
 
@@ -360,7 +359,6 @@ A README has to stay a test: terse steps and checks. Teaching material (the big 
 ## 7. Rollout
 
 1. ✅ **Skeleton**: tooling, rules + tests, CI, site, template, `kind-llmisvc/v1` (since replaced by `kind-kserve/v1`), and `llmisvc-anatomy` migrated as the reference.
-2. ✅ **First green run** on GitHub Actions (PR #1); profiles are frozen once a stable tutorial passes on them (backlog D2).
+2. ✅ **First green run** on GitHub Actions (PR #1); profiles are frozen once a stable tutorial passes on them.
 3. ◐ **Migration** of the remaining tutorials, one PR each, following `docs/migration-guide.md` (done locally with Claude Code).
 4. **Publish**: license, Pages, a pointer from `kserve-tutorials-legacy` to this repository.
-5. (removed 2026-11-27) The canary and the issue flow for new KServe releases: the maintainer moves the repository to a new version by hand (RFC 0002 section 8).

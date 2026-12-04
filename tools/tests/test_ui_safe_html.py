@@ -1,4 +1,4 @@
-"""The local UI never runs script that comes from a README (backlog B16).
+"""The local UI never runs script that comes from a README.
 
 A README can contain raw HTML; the UI page holds the token, so a script there
 could drive the API and the tutorial shell just by being opened (an untrusted
