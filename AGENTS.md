@@ -10,6 +10,39 @@ CI enforces them.
 what is built, the decisions already made, the code map, CI, and what is easy
 to break. Then the document for your task below.
 
+## Start here: what a person can ask for
+
+People use this repository through you, not through `./tut`. They do not know
+the commands, the agents or the documents, and they should not have to.
+
+This menu is for a person who does not know what to ask for. When someone asks
+"what can I do here?", or you cannot tell what they want: show it in their
+language (what they can say, one line of what happens, what it needs), then ask
+which one. Do not show command names unless they ask. A clear request needs no
+menu, whether it is in these tables or not: go straight to the next table,
+which says what to read for it. If a request is unclear, ask; do not guess.
+
+| They want to | They can say | What happens | Needs |
+|---|---|---|---|
+| See what is here | "What tutorials are there?" | You list them: title, KServe version, status | nothing |
+| Try a tutorial | "Let me run llmisvc-anatomy step by step" | You check the machine and start the local UI; they run each step and see its output | Docker; a full run takes about 10-20 min |
+| Write a new tutorial | "New tutorial about <topic>" or "Make a tutorial from the scripts in <folder>" | You draft it, run it on a real cluster until it passes twice, and show them what to review | Docker; several full runs |
+| Fix or change a tutorial | "Step 4 of <id> is wrong: ..." | You change the README, run it again and bring the translations along | Docker |
+| Translate a tutorial | "Translate <id> to Korean" | Their AI CLI drafts only what is missing or changed; they review it, then it is marked | a local AI CLI |
+| Get a teaching page with diagrams | "Make an explainer for <id>" | You walk the tutorial on a cluster and write a page with pictures, labelled AI-written | Docker; 15-30 min |
+| Understand a failure | "CI failed on my PR" or "this step fails" | You find the root cause and say what it is before you change anything | nothing, or Docker to reproduce it |
+
+For the maintainer:
+
+| They want to | They can say | What happens |
+|---|---|---|
+| Move to a new KServe version | "Move to v0.21.0" | You pin it and open the PR; CI shows what breaks; old versions are kept as revisions |
+| Know what to do next | "What should we do next?" | The planner proposes a short list; nothing is work until they approve it |
+| Release | "Make a release" | A dry run on GitHub verifies every tutorial on its versions and changes nothing; publishing (move `stable`, tag) only on their word |
+
+Whatever they ask: say what you are about to do and ask before any git or
+GitHub step, and say how long a cluster step takes before you start it.
+
 ## Before you start: read the document for your task
 
 | Your task | Read first (fully) |
