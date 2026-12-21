@@ -4,6 +4,9 @@ Hands-on tutorials for [KServe](https://kserve.github.io/website/). Every
 tutorial lists the KServe versions it was tested with: CI runs it end to end
 against those versions whenever it changes, and before every release.
 
+> Open this repository with an AI coding agent (Claude Code, Codex, Copilot)
+> and ask: **"What can I do here?"**
+
 ## Tutorials
 
 <!-- tut:catalog -->
